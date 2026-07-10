@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eurovision Voting Simulator</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#127908;</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-title">
+      <span class="header-heart">&#10084;</span>
+      <h1>Eurovision Voting Simulator</h1>
+    </div>
+    <div class="phase-pill" id="phasePill">Ready</div>
+  </header>
+
+  <main class="layout">
+    <section class="board" id="board" aria-label="Scoreboard"></section>
+
+    <aside class="panel">
+      <div class="voting-card" id="votingCard">
+        <p class="voting-idle">
+          Press <strong>Start</strong> to open the voting.<br />
+          Each country's jury awards 1&#8211;8, 10 and the famous
+          <em>douze points</em>. Then the televote is revealed from
+          last place to first&hellip;
+        </p>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-primary" id="btnNext">Start</button>
+        <button class="btn" id="btnAuto" aria-pressed="false">Autoplay: off</button>
+        <label class="speed-label">
+          Speed
+          <select id="speedSelect">
+            <option value="2000">Slow</option>
+            <option value="1100" selected>Normal</option>
+            <option value="550">Fast</option>
+          </select>
+        </label>
+        <button class="btn btn-ghost" id="btnReset">Reset</button>
+      </div>
+
+      <p class="hint">
+        Shortcuts: <kbd>Space</kbd> next &middot; <kbd>A</kbd> autoplay &middot; <kbd>R</kbd> reset
+      </p>
+    </aside>
+  </main>
+
+  <div class="winner-overlay" id="winnerOverlay" hidden>
+    <div class="winner-card">
+      <div class="winner-trophy">&#127942;</div>
+      <div class="winner-flag" id="winnerFlag"></div>
+      <h2 id="winnerName"></h2>
+      <p class="winner-points"><span id="winnerPoints"></span> points</p>
+      <p class="winner-sub">wins the Eurovision Song Contest!</p>
+      <button class="btn btn-primary" id="btnAgain">Run it again</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
