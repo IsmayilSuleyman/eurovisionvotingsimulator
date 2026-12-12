@@ -1463,11 +1463,15 @@ function renderSemi(justRevealed = null) {
       <span class="semi-stamp">${q ? "Through" : out ? "Out" : ""}</span>
     </div>`;
   };
+  // Once every envelope is open, both groups are listed alphabetically.
+  const byName = (x, y) => nameOf(x).localeCompare(nameOf(y));
   const through = s.revealOrder.slice(0, s.revealed);
+  if (done) through.sort(byName);
   const slots = Array.from({ length: s.q }, (_, i) =>
     through[i] ? card(through[i]) : `<div class="semi-slot" aria-hidden="true"><span>${i + 1}</span></div>`
   ).join("");
   const waiting = s.members.filter((c) => !revealedSet.has(c));
+  if (done) waiting.sort(byName);
   $("semiGrid").innerHTML = `
     <section class="semi-section semi-through">
       <h3 class="semi-section-title">Through to the Grand Final <span>${s.revealed} / ${s.q}</span></h3>
