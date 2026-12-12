@@ -1,7 +1,7 @@
 # Douze Points: a Eurovision voting game
 
 A dependency-free browser game built around the Eurovision Song Contest.
-Pick a country and run its delegation season after season. Get through
+Pick one of 50 countries and run its delegation season after season. Get through
 the semi-final, spend your budget wisely, and build alliances, because
 every country remembers who voted for it and who didn't.
 
@@ -21,8 +21,11 @@ There's no build step. Your career saves automatically in the browser.
    compete. Each country's chance of entering comes from how many of the
    14 contests held from 2011 to 2025 it entered (2020 was cancelled).
    Luxembourg, back since 2024, rarely appears, while Sweden always does.
+   Long-absent countries (Andorra, Monaco, Morocco) get a small chance of a
+   surprise return. Russia and Belarus are excluded, as the EBU barred them.
    Weak government backing makes a withdrawal more likely. The host and
-   your own country always compete.
+   your own country always compete, so picking an excluded country plays
+   out as alternate history.
 2. **Campaign.** Spend your delegation's budget on studio sessions,
    staging (which can flop), PR & social media (televote hype), the
    pre-party circuit, charm offensives and promo tours. Rival delegations
@@ -97,4 +100,7 @@ Vienna 2026 under the real "United by Music" slogan.
 | `styles.css` | Visual design and animations |
 | `app.js` | Game data and logic: participation, budgets, memory, voting, scoreboard |
 | `fonts/` | Big Shoulders Display and Instrument Sans (SIL Open Font License) |
+
+Flag artwork comes from [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons)
+1.5.13 (MIT) and is inlined in `app.js`, with hand-drawn SVG fallbacks.
 | `tools/build_single_file.py` | Bundles everything into one self-contained HTML file |

@@ -267,7 +267,8 @@ select {
   overflow: hidden;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
-.flag svg { width: 100%; height: 100%; display: block; }
+.flag svg, .flag img { width: 100%; height: 100%; display: block; }
+.flag img { object-fit: cover; -webkit-user-drag: none; user-select: none; }
 .flag-lg { width: 54px; height: 36px; border-radius: 3px; }
 .flag-xl { width: 120px; height: 80px; border-radius: 4px; }
 
@@ -601,6 +602,9 @@ select {
   100% { background: transparent; }
 }
 
+.excluded-tag { font-weight: 600; color: var(--bad); }
+.rare-tag { font-weight: 600; color: var(--faint); }
+
 .big5 {
   font-weight: 600;
   color: var(--jury);
@@ -750,6 +754,10 @@ select {
 .tile.withdraws .flag { filter: grayscale(1); }
 .tile.withdraws strong { text-decoration: line-through; text-decoration-color: var(--bad); }
 .tile.withdraws small { color: var(--bad); }
+.tile.absent .tile-front, .tile.excluded .tile-front { opacity: 0.32; border-style: dashed; }
+.tile.absent .flag, .tile.excluded .flag { filter: grayscale(1); }
+.tile.absent small { color: var(--faint); }
+.tile.excluded small { color: var(--bad); }
 .tile.is-you .tile-front { border-color: var(--you); box-shadow: 0 0 0 1px rgba(255, 62, 154, 0.35); }
 
 .lineup-foot {

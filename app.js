@@ -59,6 +59,18 @@ const COUNTRIES = [
   { code: "GE", name: "Georgia", region: "east" },
   { code: "AM", name: "Armenia", region: "east" },
   { code: "AZ", name: "Azerbaijan", region: "east" },
+  { code: "BG", name: "Bulgaria", region: "east" },
+  { code: "ME", name: "Montenegro", region: "east" },
+  { code: "MK", name: "North Macedonia", region: "east" },
+  { code: "HU", name: "Hungary", region: "east" },
+  { code: "SK", name: "Slovakia", region: "east" },
+  { code: "BA", name: "Bosnia and Herzegovina", region: "east" },
+  { code: "RU", name: "Russia", region: "east" },
+  { code: "BY", name: "Belarus", region: "east" },
+  { code: "TR", name: "Türkiye", region: "south" },
+  { code: "AD", name: "Andorra", region: "south" },
+  { code: "MA", name: "Morocco", region: "south" },
+  { code: "MC", name: "Monaco", region: "west" },
 ];
 
 const REGIONS = {
@@ -75,7 +87,11 @@ const NEIGHBOUR_PAIRS = (
   "FR-BE FR-CH FR-IT FR-ES FR-LU BE-NL BE-LU LU-PT ES-PT IT-CH IT-AT IT-SM " +
   "IT-MT IT-AL IT-SI IT-RO ES-RO AT-CH AT-SI AT-HR SI-HR SI-RS HR-RS GB-IE " +
   "GB-AU GB-MT MT-AU GR-CY CY-IL GR-AL AL-CH RO-MD MD-UA UA-GE GE-AZ AM-FR " +
-  "AM-GR AZ-UA"
+  "AM-GR AZ-UA " +
+  "IT-HR IS-SE BG-GR BG-MK AL-MK AL-ME ME-RS ME-HR MK-RS GE-AM TR-AZ TR-DE " +
+  "TR-BA TR-GE HU-AT HU-SK HU-RO HU-RS HU-HR HU-SI SK-CZ SK-PL SK-AT SK-UA " +
+  "BA-RS BA-HR BA-ME BA-SI BA-MK AD-ES AD-FR AD-PT MC-FR MC-IT MA-FR MA-ES " +
+  "MA-BE MA-NL RU-BY RU-AM RU-AZ RU-LV RU-EE RU-MD RU-IL BY-UA BY-LT BY-PL"
 ).split(" ");
 
 const RIVALS = [["AM", "AZ"]]; // never exchange points
@@ -115,9 +131,15 @@ const PARTICIPATION = {
   IT: 14, SM: 14, MT: 14, ES: 14, PT: 12, GR: 14, CY: 13, IL: 14,
   UA: 12, PL: 12, CZ: 10, SI: 14, HR: 12, RS: 14, AL: 14, RO: 11, MD: 13,
   GE: 14, AM: 12, AZ: 14,
+  BG: 8, ME: 10, MK: 11, HU: 9, SK: 1, BA: 3, RU: 9, BY: 9, TR: 2, AD: 0, MA: 0, MC: 0,
 };
-// Of our 38, these sat out 2025, the season before the game starts.
-const SAT_OUT_2025 = ["RO", "MD"];
+// Long-absent broadcasters still get a small chance of a surprise return.
+const SURPRISE_RETURN = 0.5 / 14;
+// Barred by the EBU (Belarus's BTRC in 2021, Russia in 2022): they only
+// compete if you pick them yourself, as an alternate history.
+const EXCLUDED = ["RU", "BY"];
+// These sat out 2025, the season before the game starts.
+const SAT_OUT_2025 = ["RO", "MD", "BG", "MK", "HU", "SK", "BA", "RU", "BY", "TR", "AD", "MA", "MC"];
 
 // Host cities, slogans and the host's national colour scheme.
 // Real slogans from past contests are listed first where a country has one.
@@ -160,6 +182,18 @@ const HOSTING = {
   GE: { cities: ["Tbilisi", "Batumi"], slogans: ["Where Polyphony Lives", "Supra of Song", "Mountain Voices"], look: ["#FF4D4D", "#F4F4F4"] },
   AM: { cities: ["Yerevan", "Gyumri"], slogans: ["Ancient Land, New Voices", "Ararat Rising", "Rhythm of the Highlands"], look: ["#F2A800", "#4D6DFF"] },
   AZ: { cities: ["Baku", "Ganja"], slogans: ["Light Your Fire!", "Land of Fire", "Bridge Between Worlds"], look: ["#2FCBFF", "#5BD14A"] },
+  BG: { cities: ["Sofia", "Plovdiv"], slogans: ["Rose Valley Rhythm", "Balkan Heartbeat", "Voices of the Rhodopes"], look: ["#2BD48A", "#FF4D4D"] },
+  ME: { cities: ["Podgorica", "Budva"], slogans: ["Wild Beauty", "Adriatic Dreams", "Mountain Echoes"], look: ["#E6BE53", "#FF4040"] },
+  MK: { cities: ["Skopje", "Ohrid"], slogans: ["Lake of Lights", "Balkan Sunrise", "Rhythm of the Vardar"], look: ["#FFDA44", "#FF4040"] },
+  HU: { cities: ["Budapest", "Debrecen"], slogans: ["Rhapsody on the Danube", "Pearl of the Danube", "Csárdás and Chorus"], look: ["#FF4D5E", "#4BD480"] },
+  SK: { cities: ["Bratislava", "Košice"], slogans: ["Heart of Europe", "Tatra Echoes", "Small Country, Big Song"], look: ["#4D7DFF", "#FF4D55"] },
+  BA: { cities: ["Sarajevo", "Mostar"], slogans: ["The Heart-Shaped Land", "Bridges of Sound", "Sevdah Nights"], look: ["#F6C500", "#4D6DFF"] },
+  RU: { cities: ["Moscow", "Saint Petersburg"], slogans: ["White Nights", "Voices of the North", "Open Hearts"], look: ["#4D7DFF", "#FF4D4D"] },
+  BY: { cities: ["Minsk"], slogans: ["Song of the Forest", "Crossroads of Europe", "Bright Fields"], look: ["#2BD47A", "#FF4D4D"] },
+  TR: { cities: ["Istanbul", "Ankara", "Antalya"], slogans: ["Under the Same Sky", "Bridge of Continents", "Bosphorus Nights"], look: ["#FF4D4D", "#F4F4F4"] },
+  AD: { cities: ["Andorra la Vella"], slogans: ["Peaks of Song", "Small Country, High Notes", "Pyrenean Lights"], look: ["#FFDA44", "#4D7DFF"] },
+  MA: { cities: ["Rabat", "Casablanca", "Marrakesh"], slogans: ["Where Continents Meet", "Rhythm of the Atlas", "Desert Stars"], look: ["#FF4D4D", "#2BD47A"] },
+  MC: { cities: ["Monte Carlo"], slogans: ["The Glamour Returns", "Riviera Nights", "Rocking the Rock"], look: ["#FF4D5E", "#F4F4F4"] },
 };
 
 // Looks a host can choose instead of its own flag colours.
@@ -218,6 +252,18 @@ const DELEGATIONS = {
   GE: { econ: 500, gov: 0.55, why: "GPB backs it, but mixed results limit the money." },
   AM: { econ: 500, gov: 0.55, why: "AMPTV treats it as a showcase for Armenia abroad." },
   AZ: { econ: 1300, gov: 0.7, why: "İctimai has long spent heavily on Eurovision as a national showcase." },
+  BG: { econ: 550, gov: 0.4, why: "BNT has dropped in and out, usually citing cost." },
+  ME: { econ: 400, gov: 0.4, why: "RTCG's small budget has meant several withdrawals." },
+  MK: { econ: 450, gov: 0.4, why: "MRT stepped back after 2022 over money." },
+  HU: { econ: 800, gov: 0.2, why: "MTVA walked away in 2020 and has shown little interest since." },
+  SK: { econ: 650, gov: 0.15, why: "RTVS left after 2012, saying it couldn't justify the cost." },
+  BA: { econ: 400, gov: 0.2, why: "BHRT's money troubles have kept it away since 2016." },
+  RU: { econ: 1600, gov: 0.5, why: "Its broadcasters once spent lavishly; the EBU has excluded Russia since 2022." },
+  BY: { econ: 500, gov: 0.3, why: "BTRC was suspended from the EBU in 2021." },
+  TR: { econ: 1200, gov: 0.1, why: "TRT walked away in 2013 over the voting rules." },
+  AD: { econ: 250, gov: 0.15, why: "RTVA withdrew in 2010 for financial reasons." },
+  MA: { econ: 600, gov: 0.05, why: "SNRT has entered only once, in 1980." },
+  MC: { econ: 400, gov: 0.1, why: "TMC last entered in 2006; talk of a return comes up often." },
 };
 
 // What a delegation can spend money on (costs in €k).
@@ -305,10 +351,6 @@ function nordic(bg, cross, inner) {
   return s;
 }
 
-const plus = (cx, cy, size, w, color) =>
-  `<rect x="${cx - w / 2}" y="${cy - size / 2}" width="${w}" height="${size}" fill="${color}"/>` +
-  `<rect x="${cx - size / 2}" y="${cy - w / 2}" width="${size}" height="${w}" fill="${color}"/>`;
-
 const UNION_JACK =
   `<rect width="30" height="20" fill="#012169"/>` +
   `<path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/>` +
@@ -316,23 +358,26 @@ const UNION_JACK =
   `<rect x="12" y="0" width="6" height="20" fill="#fff"/><rect x="0" y="7" width="30" height="6" fill="#fff"/>` +
   `<rect x="13" y="0" width="4" height="20" fill="#C8102E"/><rect x="0" y="8" width="30" height="4" fill="#C8102E"/>`;
 
+const EAGLE_D =
+  "M15 6.2 13.8 4.4 12.6 4.2 12.9 5.3 12 5.6 13.2 6.6 13.4 7.6 11.8 6.2 8.6 5.4 9.6 6.6 8.2 6.8 9.6 7.9 8.4 8.4 " +
+  "10.2 9.2 9.4 10 11.4 10.2 12.8 11.2 13.2 12.8 12.2 15.4 14.2 14.2 15 15.8 15.8 14.2 17.8 15.4 16.8 12.8 17.2 11.2 " +
+  "18.6 10.2 20.6 10 19.8 9.2 21.6 8.4 20.4 7.9 21.8 6.8 20.4 6.6 21.4 5.4 18.2 6.2 16.6 7.6 16.8 6.6 18 5.6 17.1 5.3 17.4 4.2 16.2 4.4Z";
+
 const FLAG_ART = {
   SE: nordic("#006AA7", "#FECC00"),
   NO: nordic("#BA0C2F", "#FFFFFF", "#00205B"),
-  DK: nordic("#C8102E", "#FFFFFF"),
   FI: nordic("#FFFFFF", "#002F6C"),
-  IS: nordic("#02529C", "#FFFFFF", "#DC1E35"),
   EE: stripes(["#0072CE", "#000000", "#FFFFFF"]),
-  LV: stripes(["#9E3039", "#FFFFFF", "#9E3039"], false, [2, 1, 2]),
   LT: stripes(["#FDB913", "#006A44", "#C1272D"]),
   GB: UNION_JACK,
   IE: stripes(["#169B62", "#FFFFFF", "#FF883E"], true),
   FR: stripes(["#002395", "#FFFFFF", "#ED2939"], true),
   BE: stripes(["#000000", "#FDDA24", "#EF3340"], true),
   NL: stripes(["#AE1C28", "#FFFFFF", "#21468B"]),
-  LU: stripes(["#EA141D", "#FFFFFF", "#51ADDA"]),
   DE: stripes(["#000000", "#DD0000", "#FFCE00"]),
-  CH: `<rect width="30" height="20" fill="#DA291C"/>` + plus(15, 10, 12, 4, "#fff"),
+  CH:
+    `<rect width="30" height="20" fill="#DA291C"/>` +
+    `<rect x="13" y="4" width="4" height="12" fill="#fff"/><rect x="9" y="8" width="12" height="4" fill="#fff"/>`,
   AT: stripes(["#ED2939", "#FFFFFF", "#ED2939"]),
   AU:
     `<rect width="30" height="20" fill="#012169"/>` +
@@ -341,16 +386,12 @@ const FLAG_ART = {
     `<circle cx="26" cy="9" r="0.9" fill="#fff"/><circle cx="19.5" cy="9.5" r="0.9" fill="#fff"/>` +
     `<circle cx="22.5" cy="16" r="1" fill="#fff"/><circle cx="24" cy="12" r="0.5" fill="#fff"/>`,
   IT: stripes(["#009246", "#FFFFFF", "#CE2B37"], true),
-  SM:
-    stripes(["#FFFFFF", "#5EB6E4"]) +
-    `<circle cx="15" cy="10" r="2.6" fill="#E2B53C" stroke="#FFFFFF" stroke-width="0.6"/>`,
-  MT:
-    stripes(["#FFFFFF", "#CF142B"], true) +
-    `<rect x="2.2" y="2.2" width="3.4" height="3.4" fill="#C9C9C9" stroke="#CF142B" stroke-width="0.4"/>`,
   ES: stripes(["#AA151B", "#F1BF00", "#AA151B"], false, [1, 2, 1]),
   PT:
-    `<rect width="12" height="20" fill="#006600"/><rect x="12" width="18" height="20" fill="#FF0000"/>` +
-    `<circle cx="12" cy="10" r="3.6" fill="#FFE900"/><rect x="10.6" y="8.3" width="2.8" height="3.4" rx="0.6" fill="#FF0000" stroke="#fff" stroke-width="0.5"/>`,
+    `<rect width="12" height="20" fill="#046A38"/><rect x="12" width="18" height="20" fill="#DA291C"/>` +
+    `<circle cx="12" cy="10" r="3.8" fill="none" stroke="#FFE900" stroke-width="1"/><path d="M8.2 10h7.6M12 6.2v7.6" stroke="#FFE900" stroke-width="0.5"/>` +
+    `<path d="M10.2 7.8h3.6v3.2c0 1.1-.8 1.8-1.8 2.1-1-.3-1.8-1-1.8-2.1z" fill="#fff" stroke="#DA291C" stroke-width="0.5"/>` +
+    `<path d="M11.3 9h1.4M11.3 10.3h1.4M11.3 11.5h1.4" stroke="#0D3E9C" stroke-width="0.6"/>`,
   GR:
     Array.from({ length: 9 }, (_, i) =>
       `<rect x="0" y="${(i * 20) / 9}" width="30" height="${20 / 9 + 0.05}" fill="${i % 2 ? "#FFFFFF" : "#0D5EAF"}"/>`
@@ -367,40 +408,122 @@ const FLAG_ART = {
     `<path d="M15 6.4L18.2 12H11.8Z M15 13.6L11.8 8H18.2Z" stroke="#0038B8" stroke-width="0.8" fill="none"/>`,
   UA: stripes(["#0057B7", "#FFD700"]),
   PL: stripes(["#FFFFFF", "#DC143C"]),
-  CZ: stripes(["#FFFFFF", "#D7141A"]) + `<path d="M0 0L15 10L0 20Z" fill="#11457E"/>`,
-  SI:
-    stripes(["#FFFFFF", "#005DA4", "#ED1C24"]) +
-    `<path d="M6.5 3.6H11.5V8.2Q11.5 10.6 9 11.6Q6.5 10.6 6.5 8.2Z" fill="#005DA4" stroke="#ED1C24" stroke-width="0.5"/>` +
-    `<path d="M7.2 9L8.3 7.4L9 8.4L9.7 7.4L10.8 9Z" fill="#fff"/>`,
+  RS: stripes(["#C6363C", "#0C4076", "#FFFFFF"]),
   HR:
     stripes(["#FF0000", "#FFFFFF", "#171796"]) +
     `<rect x="12" y="5.5" width="6" height="7.5" fill="#fff" stroke="#171796" stroke-width="0.4"/>` +
     [0, 1, 2]
       .flatMap((r) => [0, 1, 2].map((c) => ((r + c) % 2 ? "" : `<rect x="${12 + c * 2}" y="${5.5 + r * 2.5}" width="2" height="2.5" fill="#FF0000"/>`)))
       .join(""),
-  RS: stripes(["#C6363C", "#0C4076", "#FFFFFF"]),
-  AL:
-    `<rect width="30" height="20" fill="#E41E20"/>` +
-    `<path d="M15 4.2L17 6.4L20.5 5.6L18.6 8.6L19.6 11.2L17 11L15.8 14.8L15 16L14.2 14.8L13 11L10.4 11.2L11.4 8.6L9.5 5.6L13 6.4Z" fill="#000"/>`,
-  RO: stripes(["#002B7F", "#FCD116", "#CE1126"], true),
-  MD:
-    stripes(["#0046AE", "#FFD200", "#CC092F"], true) +
-    `<ellipse cx="15" cy="10" rx="2.2" ry="3.2" fill="#B07E2B"/>`,
-  GE:
-    `<rect width="30" height="20" fill="#FFFFFF"/>` +
-    plus(15, 10, 30, 3.2, "#FF0000") + // overflow is clipped by the SVG
-    plus(7, 4.6, 3.4, 1.1, "#FF0000") + plus(23, 4.6, 3.4, 1.1, "#FF0000") +
-    plus(7, 15.4, 3.4, 1.1, "#FF0000") + plus(23, 15.4, 3.4, 1.1, "#FF0000"),
   AM: stripes(["#D90012", "#0033A0", "#F2A800"]),
   AZ:
     stripes(["#00B5E2", "#EF3340", "#509E2F"]) +
     `<circle cx="14.2" cy="10" r="2.6" fill="#fff"/><circle cx="15" cy="10" r="2.1" fill="#EF3340"/>` +
-    `<circle cx="17.6" cy="10" r="0.8" fill="#fff"/>`,
+    `<rect x="16.9" y="9.1" width="1.8" height="1.8" fill="#fff"/><rect x="16.9" y="9.1" width="1.8" height="1.8" fill="#fff" transform="rotate(45 17.8 10)"/>`,
+  LV: stripes(["#9E3039", "#FFFFFF", "#9E3039"], false, [2, 1, 2]),
+  DK: nordic("#C8102E", "#FFFFFF"),
+  IS: nordic("#02529C", "#FFFFFF", "#DC1E35"),
+  LU: stripes(["#EF3340", "#FFFFFF", "#00A3E0"]),
+  MT:
+    stripes(["#FFFFFF", "#CF142B"], true) +
+    `<path d="M3.2 2.2h1.6v1.4h1.4v1.6H4.8v1.4H3.2V5.2H1.8V3.6h1.4z" fill="#A7A9AC" stroke="#CF142B" stroke-width="0.3"/>`,
+  SM:
+    stripes(["#FFFFFF", "#5EB6E4"]) +
+    `<rect x="13.4" y="4.8" width="3.2" height="1.3" fill="#D3AE3B"/>` +
+    `<path d="M13 6.5h4v4c0 1.4-1 2.3-2 2.8-1-.5-2-1.4-2-2.8z" fill="#5EB6E4" stroke="#D3AE3B" stroke-width="0.5"/>` +
+    `<path d="M13.8 9.5h2.4M14.2 8.2v1.3M15 7.8v1.7M15.8 8.2v1.3" stroke="#fff" stroke-width="0.5"/>`,
+  GE:
+    `<rect width="30" height="20" fill="#fff"/><rect x="13" width="4" height="20" fill="#FF0000"/><rect y="8" width="30" height="4" fill="#FF0000"/>` +
+    [[6.5, 4], [23.5, 4], [6.5, 16], [23.5, 16]]
+      .map(([x, y]) => `<rect x="${x - 0.6}" y="${y - 2}" width="1.2" height="4" fill="#FF0000"/><rect x="${x - 2}" y="${y - 0.6}" width="4" height="1.2" fill="#FF0000"/>`)
+      .join(""),
+  CZ:
+    stripes(["#FFFFFF", "#D7141A"]) + `<path d="M0 0L15 10L0 20Z" fill="#11457E"/>`,
+  SI:
+    stripes(["#FFFFFF", "#005DA4", "#ED1C24"]) +
+    `<path d="M6 3.5h5v4.5c0 2-1.3 3-2.5 3.6C7.3 11 6 10 6 8z" fill="#005DA4" stroke="#ED1C24" stroke-width="0.5"/>` +
+    `<path d="M6.6 9l1.2-1.6.7.9.7-.9 1.2 1.6" stroke="#fff" stroke-width="0.6" fill="none"/>`,
+  RO: stripes(["#002B7F", "#FCD116", "#CE1126"], true),
+  MD:
+    stripes(["#0046AE", "#FFD200", "#CC092F"], true) +
+    `<path d="M12.6 7l1.2 1.2L15 6.8l1.2 1.4L17.4 7l-.4 2.4h-4z" fill="#8C5C2C"/>` +
+    `<path d="M13.4 9.4h3.2v2.6c0 1-.8 1.6-1.6 1.9-.8-.3-1.6-.9-1.6-1.9z" fill="#CC092F" stroke="#8C5C2C" stroke-width="0.4"/>`,
+  BG: stripes(["#FFFFFF", "#00966E", "#D62612"]),
+  AL: `<rect width="30" height="20" fill="#E41E20"/><path d="${EAGLE_D}" fill="#000"/>`,
+  ME:
+    `<rect width="30" height="20" fill="#D3AE3B"/><rect x="1" y="1" width="28" height="18" fill="#C40308"/>` +
+    `<path d="${EAGLE_D}" fill="#D3AE3B" transform="translate(15 10) scale(0.62) translate(-15 -10)"/>`,
+  MK:
+    `<rect width="30" height="20" fill="#D20000"/>` +
+    `<path fill="#FFE600" d="M15 10L3.6 0H0V2.4ZM15 10L26.4 0H30V2.4ZM15 10L3.6 20H0V17.6ZM15 10L26.4 20H30V17.6ZM15 10L13.4 0H16.6ZM15 10L13.4 20H16.6ZM15 10L0 8.4V11.6ZM15 10L30 8.4V11.6Z"/>` +
+    `<circle cx="15" cy="10" r="3.4" fill="#FFE600" stroke="#D20000" stroke-width="0.6"/>`,
 };
+
+// Flag artwork: country-flag-icons 1.5.13 (MIT, 3:2), inlined so nothing loads from outside.
+// Each flag is drawn as its own image, so ids inside one flag never clash with another.
+const FLAG_SVG = {
+  SE: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 85.333 512 341.333\"><path fill=\"#0052B4\" d=\"M0 85.333h512V426.67H0z\"/><path fill=\"#FFDA44\" d=\"M192 85.33h-64v138.666H0v64h128v138.666h64V287.996h320v-64H192z\"/></svg>",
+  NO: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 85.333 512 341.333\"><path fill=\"#D80027\" d=\"M0 85.334h512v341.337H0z\"/><path fill=\"#FFF\" d=\"M512 295.883H202.195v130.783H122.435V295.883H0V216.111h122.435V85.329H202.195v130.782H512V277.329z\"/><path fill=\"#2E52B2\" d=\"M512 234.666v42.663H183.652v149.337h-42.674V277.329H0v-42.663h140.978V85.329h42.674v149.337z\"/></svg>",
+  FI: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#FFF\" d=\"M0 0h513v342H0z\"/><path fill=\"#2E52B2\" d=\"M513 129.3V212H203.7v130H121V212H0v-82.7h121V0h82.7v129.3z\"/></svg>",
+  EE: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#111\" d=\"M0 0h513v342H0z\"/><path fill=\"#368FD8\" d=\"M0 0h513v114H0z\"/><path fill=\"#FFF\" d=\"M0 228h513v114H0z\"/></svg>",
+  LT: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#6DA544\" d=\"M0 0h513v342H0z\"/><path fill=\"#FFDA44\" d=\"M0 0h513v114H0z\"/><path fill=\"#D80027\" d=\"M0 228h513v114H0z\"/></svg>",
+  LV: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#FFF\" d=\"M0 0h513v342H0z\"/><g fill=\"#A2001D\"><path class=\"st1\" d=\"M0 0h513v127.6H0zM0 214.4h513V342H0z\"/></g></svg>",
+  DK: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#c60c30\" d=\"M0 0h513v342H0z\"/><path fill=\"#FFF\" d=\"M190 0h-60v140H0v60h130v142h60V200h323v-60H190z\"/></svg>",
+  IS: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#0052B4\" d=\"M0 0h513v342H0z\"/><path fill=\"#FFF\" d=\"M513 210.6H202.2v130.7H122.4V210.6H0V130.8h122.4V0H202.2v130.8H513v18.5l-1 42.7z\"/><path fill=\"#D80027\" d=\"M513 149.3V192H183.7v149.3H141V192H0v-42.7h141V0h42.7v149.3z\"/></svg>",
+  GB: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><g fill=\"#FFF\"><path d=\"M0 0h513v341.3H0V0z\"/><path d=\"M311.7 230 513 341.3v-31.5L369.3 230h-57.6zM200.3 111.3 0 0v31.5l143.7 79.8h56.6z\"/></g><g fill=\"#0052B4\"><path d=\"M393.8 230 513 295.7V230H393.8zm-82.1 0L513 341.3v-31.5L369.3 230h-57.6zm146.9 111.3-147-81.7v81.7h147zM90.3 230 0 280.2V230h90.3zm110 14.2v97.2H25.5l174.8-97.2zM118.2 111.3 0 45.6v65.7h118.2zm82.1 0L0 0v31.5l143.7 79.8h56.6zM53.4 0l147 81.7V0h-147zM421.7 111.3 513 61.1v50.2h-91.3zm-110-14.2V0h174.9L311.7 97.1z\"/></g><g fill=\"#D80027\"><path d=\"M288 0h-64v138.7H0v64h224v138.7h64V202.7h224v-64H288V0z\"/><path d=\"M311.7 230 513 341.3v-31.5L369.3 230h-57.6zM143.7 230 0 309.9v31.5L200.3 230h-56.6zM200.3 111.3 0 0v31.5l143.7 79.8h56.6zM368.3 111.3 513 31.5V0L311.7 111.3h56.6z\"/></g></svg>",
+  IE: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#FFF\" d=\"M0 0h513v342H0z\"/><path fill=\"#169B62\" d=\"M0 0h171v342H0z\"/><path fill=\"#FF883E\" d=\"M342 0h171v342H342z\"/></svg>",
+  FR: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#FFF\" d=\"M0 0h513v342H0z\"/><path fill=\"#0052B4\" d=\"M0 0h171v342H0z\"/><path fill=\"#D80027\" d=\"M342 0h171v342H342z\"/></svg>",
+  BE: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#fdda25\" d=\"M0 0h513v342H0z\"/><path d=\"M0 0h171v342H0z\"/><path fill=\"#ef3340\" d=\"M342 0h171v342H342z\"/></svg>",
+  NL: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#FFF\" d=\"M0 114h513v114H0z\"/><path fill=\"#cd1f2a\" d=\"M0 0h513v114H0z\"/><path fill=\"#1d4185\" d=\"M0 228h513v114H0z\"/></svg>",
+  DE: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#D80027\" d=\"M0 0h513v342H0z\"/><path d=\"M0 0h513v114H0z\"/><path fill=\"#FFDA44\" d=\"M0 228h513v114H0z\"/></svg>",
+  CH: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 85.333 513 342\"><path fill=\"red\" d=\"M0 85.337h513v342H0z\"/><path fill=\"#FFF\" d=\"M356.174 222.609h-66.783v-66.783h-66.782v66.783h-66.783v66.782h66.783v66.783h66.782v-66.783h66.783z\"/></svg>",
+  AT: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#FFF\" d=\"M0 114h513v114H0z\"/><path fill=\"#D80027\" d=\"M0 0h513v114H0zM0 228h513v114H0z\"/></svg>",
+  AU: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#10338c\" d=\"M0 0h513v342H0z\"/><g fill=\"#FFF\"><path d=\"M222.2 170.7c.3-.3.5-.6.8-.9-.2.3-.5.6-.8.9zM188 212.6l11 22.9 24.7-5.7-11 22.8 19.9 15.8-24.8 5.6.1 25.4-19.9-15.9-19.8 15.9.1-25.4-24.8-5.6 19.9-15.8-11.1-22.8 24.8 5.7zM385.9 241.1l5.2 10.9 11.8-2.7-5.3 10.9 9.5 7.5-11.8 2.6v12.2l-9.4-7.6-9.5 7.6.1-12.2-11.8-2.6 9.5-7.5-5.3-10.9 11.8 2.7zM337.3 125.1l5.2 10.9 11.8-2.7-5.3 10.9 9.5 7.5-11.8 2.7v12.1l-9.4-7.6-9.5 7.6.1-12.1-11.9-2.7 9.5-7.5-5.3-10.9L332 136zM385.9 58.9l5.2 10.9 11.8-2.7-5.3 10.9 9.5 7.5-11.8 2.7v12.1l-9.4-7.6-9.5 7.6.1-12.1-11.8-2.7 9.5-7.5-5.3-10.9 11.8 2.7zM428.4 108.6l5.2 10.9 11.8-2.7-5.3 10.9 9.5 7.5-11.8 2.6V150l-9.4-7.6-9.5 7.6v-12.2l-11.8-2.6 9.5-7.5-5.3-10.9 11.8 2.7zM398 166.5l4.1 12.7h13.3l-10.8 7.8 4.2 12.7-10.8-7.9-10.8 7.9 4.1-12.7-10.7-7.8h13.3z\"/><path d=\"M254.8 0v30.6l-45.1 25.1h45.1V115h-59.1l59.1 32.8v22.9h-26.7l-73.5-40.9v40.9H99v-48.6l-87.4 48.6H-1.2v-30.6L44 115H-1.2V55.7h59.1L-1.2 22.8V0h26.7L99 40.8V0h55.6v48.6L242.1 0z\"/></g><path fill=\"#D80027\" d=\"M142.8 0h-32v69.3h-112v32h112v69.4h32v-69.4h112v-32h-112z\"/><path fill=\"#0052B4\" d=\"m154.6 115 100.2 55.7v-15.8L183 115z\"/><path fill=\"#FFF\" d=\"m154.6 115 100.2 55.7v-15.8L183 115z\"/><g fill=\"#D80027\"><path d=\"m154.6 115 100.2 55.7v-15.8L183 115zM70.7 115l-71.9 39.9v15.8L99 115z\"/></g><path fill=\"#0052B4\" d=\"M99 55.7-1.2 0v15.7l71.9 40z\"/><path fill=\"#FFF\" d=\"M99 55.7-1.2 0v15.7l71.9 40z\"/><g fill=\"#D80027\"><path d=\"M99 55.7-1.2 0v15.7l71.9 40zM183 55.7l71.8-40V0L154.6 55.7z\"/></g></svg>",
+  LU: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#FFF\" d=\"M0 0h513v342H0z\"/><path fill=\"#D80027\" d=\"M0 0h513v114H0z\"/><path fill=\"#338AF3\" d=\"M0 228h513v114H0z\"/></svg>",
+  IT: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#FFF\" d=\"M0 0h513v342H0z\"/><path fill=\"#009246\" d=\"M0 0h171v342H0z\"/><path fill=\"#CE2B37\" d=\"M342 0h171v342H342z\"/></svg>",
+  ES: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 22.5 15\"><path fill=\"#FFF\" d=\"M0 0h22.5v15H0V0z\"/><path fill=\"#D03433\" d=\"M0 0h22.5v4H0V0zm0 11h22.5v4H0v-4z\"/><path fill=\"#FBCA46\" d=\"M0 4h22.5v7H0V4z\"/><path fill=\"#FFF\" d=\"M7.8 7h1v.5h-1V7z\"/><path fill=\"#A41517\" d=\"M7.2 8.5c0 .3.3.5.6.5s.6-.2.6-.5L8.5 7H7.1l.1 1.5zM6.6 7c0-.3.2-.5.4-.5h1.5c.3 0 .5.2.5.4V7l-.1 1.5c-.1.6-.5 1-1.1 1-.6 0-1-.4-1.1-1L6.6 7z\"/><path fill=\"#A41517\" d=\"M6.8 7.5h2V8h-.5l-.5 1-.5-1h-.5v-.5zM5.3 6h1v3.5h-1V6zm4 0h1v3.5h-1V6zm-2.5-.5c0-.3.2-.5.5-.5h1c.3 0 .5.2.5.5v.2c0 .2-.1.3-.3.3H7c-.1 0-.2-.1-.2-.2v-.3z\"/></svg>",
+  PT: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 85.333 512 341.333\"><path fill=\"#D80027\" d=\"M0 85.337h512v341.326H0z\"/><path fill=\"#046A38\" d=\"M196.641 85.337v341.326H0V85.337z\"/><circle fill=\"#FFDA44\" cx=\"196.641\" cy=\"256\" r=\"64\"/><path fill=\"#D80027\" d=\"M160.638 224v40.001c0 19.882 16.118 36 36 36s36-16.118 36-36V224h-72z\"/><path fill=\"#FFF\" d=\"M196.638 276c-6.617 0-12-5.383-12-12v-16h24.001v16c-.001 6.616-5.385 12-12.001 12z\"/></svg>",
+  GR: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#FFF\" d=\"M0 0h513v342H0z\"/><g fill=\"#0d5eaf\"><path d=\"M0 0h513v38H0zM0 76h513v38H0zM0 152h513v38H0zM0 228h513v38H0zM0 304h513v38H0z\"/><path d=\"M0 0h190v190H0z\"/></g><g fill=\"#FFF\"><path d=\"M0 76h190v38H0z\"/><path d=\"M76 0h38v190H76z\"/></g></svg>",
+  CY: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#FFF\" d=\"M0 0h513v342H0z\"/><path fill=\"#DB7D00\" d=\"M141.7 154.7s.2 67.1 74.7 65.3l4.5 13.9h8.9s-7.4-41.1 60.1-41.5c0 0 0-27.6 27.6-27.6H359s-66-51.8 58.9-118l1.8-13.1s-129.9 71-198.9 57.2c0 0 10.7 42.5-10.8 42.5-10.8 0-9.7-8.1-32.3-8.1-18.7 0-17.3 19.7-26.3 19.5-8.9-.2-18.8-12.3-19.6-10.2-.7 2.1 9.9 20.1 9.9 20.1z\"/><g fill=\"#006651\"><path d=\"M237.2 308.1c6.9-5 13-6.6 22.4-8.3s19.4-4.4 24.6-5.8-17.7 6.6-23.5 8.3c-5.8 1.6-23.5 5.8-23.5 5.8zM275.1 293.4c-1.9-11.9 2.8-24.3 13.5-29.3 2.5 8.6-5.2 23.2-13.5 29.3zM293.3 287.2c-5.8-9.8 4-22.6 11.1-28.8 3.3 6-2.5 23.7-11.1 28.8zM310.2 279.6c-6.2-8.4 1.1-23.2 8.8-29 3.1 8.2.1 23.2-8.8 29zM327.1 269c-5.6-8-1.7-20.4 6.3-28.4 5.8 6.6.9 21-6.3 28.4zM340.6 258.3c-4.7-7.5 1.1-25.4 8.6-30.4 3.3 6.6.8 25.4-8.6 30.4zM351.4 255.5c-1.4-10.8 17.4-22.7 25.2-22.4-.9 8.9-8.9 18.6-25.2 22.4zM340.9 267.7c8.8-9.1 26-9.1 32.1-7.2-1.7 5.3-21.9 16.9-32.1 7.2z\"/><path d=\"M328.7 276.8c12.4-3.3 20.5-6.1 27.9 1.7-5.2 6.6-25.4 4.7-27.9-1.7zM311 284.8c11.9-6.4 26.3 3 28.5 8.6-13.3 5.5-28.7-7.2-28.5-8.6zM294.7 294c10.8-4.1 23.2 1.4 28.2 7.5-5.8 2.7-21 5.7-28.2-7.5zM279.8 298.7c12.4-1.4 24.4 8 27 13.4-15.9 1.5-22-3.2-27-13.4zM275.8 308.1c-6.9-5-13-6.6-22.4-8.3-9.4-1.7-19.4-4.4-24.6-5.8-5.3-1.4 17.7 6.6 23.5 8.3 5.8 1.6 23.5 5.8 23.5 5.8zM237.9 293.4c1.9-11.9-2.8-24.3-13.5-29.3-2.5 8.6 5.2 23.2 13.5 29.3zM219.7 287.2c5.8-9.8-4-22.6-11.1-28.8-3.3 6 2.5 23.7 11.1 28.8zM202.8 279.6c6.2-8.4-1.1-23.2-8.8-29-3.1 8.2-.1 23.2 8.8 29zM185.9 269c5.6-8 1.7-20.4-6.3-28.4-5.8 6.6-.9 21 6.3 28.4zM172.4 258.3c4.7-7.5-1.1-25.4-8.6-30.4-3.3 6.6-.8 25.4 8.6 30.4zM161.6 255.5c1.4-10.8-17.4-22.7-25.2-22.4.9 8.9 8.9 18.6 25.2 22.4zM172.1 267.7c-8.8-9.1-26-9.1-32.1-7.2 1.7 5.3 21.9 16.9 32.1 7.2z\"/><path d=\"M184.3 276.8c-12.4-3.3-20.5-6.1-27.9 1.7 5.2 6.6 25.4 4.7 27.9-1.7zM202 284.8c-11.9-6.4-26.3 3-28.5 8.6 13.3 5.5 28.7-7.2 28.5-8.6zM218.3 294c-10.8-4.1-23.2 1.4-28.2 7.5 5.8 2.7 21 5.7 28.2-7.5zM233.2 298.7c-12.4-1.4-24.4 8-27 13.4 15.9 1.5 22-3.2 27-13.4z\"/></g></svg>",
+  IL: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#FFF\" d=\"M0 0h513v342H0z\"/><g fill=\"#2E52B2\"><path d=\"M340.6 122.4h-56.1l-28-48.6-28 48.6h-56.1l28 48.6-28 48.6h56.1l28 48.6 28-48.6h56.1l-28-48.6 28-48.6zM293.2 171 276 204.2h-38.9L219.8 171l17.2-33.2h38.9l17.3 33.2zm-36.7-71.8 11.9 23.3h-23.9l12-23.3zm-58.3 38.6h23.9l-10.8 21-13.1-21zm0 66.4 13-22.1 11.9 22.1h-24.9zm58.3 37.5-11.9-22.1h23.9l-12 22.1zm59.4-37.5h-25l11.9-22.1 13.1 22.1zm-26.1-66.4h26.1l-13 22.1-13.1-22.1zM0 21.3h512V64H0zM0 277.3h512V320H0z\"/></g></svg>",
+  MT: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#FFF\" d=\"M0 0h513v342H0z\"/><path fill=\"#C31B28\" d=\"M256 0h256.5v342H256z\"/><path fill=\"#ACABB1\" stroke=\"#C31B28\" stroke-width=\"2\" d=\"M101.2 68.2V33H66v35.2H30.8v35.2H66v35.2h35.2v-35.2h35.2V68.2z\"/></svg>",
+  SM: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 85.333 512 341.333\"><path fill=\"#338AF3\" d=\"M0 85.34h512v341.326H0z\"/><path fill=\"#FFF\" d=\"M512 85.334v166.69L0 256.175V85.334z\"/><path fill=\"#6DA544\" d=\"M323.744 203.099 256 270.843l-67.744-67.744a81.156 81.156 0 0 0-13.879 45.483v22.261c0 35.744 23.097 66.193 55.148 77.213-4.277 8.385-3.556 18.848 2.712 26.671l24.258-19.439 24.258 19.439c6.342-7.915 7.011-18.534 2.564-26.968 31.614-11.261 54.308-41.485 54.308-76.916v-22.261a81.174 81.174 0 0 0-13.881-45.483z\"/><path fill=\"#FFDA44\" d=\"M256 330.206c-32.732 0-59.362-26.63-59.362-59.362v-22.261c0-32.733 26.63-59.363 59.362-59.363s59.362 26.63 59.362 59.362v22.261c0 32.733-26.63 59.363-59.362 59.363z\"/><path fill=\"#338AF3\" d=\"M293.101 270.843v-22.261c0-20.458-16.643-37.101-37.101-37.101s-37.101 16.643-37.101 37.101v22.261L256 278.264l37.101-7.421z\"/><path fill=\"#6DA544\" d=\"M218.899 270.843c0 20.458 16.643 37.101 37.101 37.101s37.101-16.643 37.101-37.101h-74.202z\"/><path fill=\"#FFDA44\" d=\"M300.522 189.22c0-12.295-9.966-22.261-22.261-22.261a22.173 22.173 0 0 0-14.84 5.672v-13.093h7.421v-14.84h-7.421v-7.421h-14.84v7.421h-7.421v14.84h7.421v13.093a22.177 22.177 0 0 0-14.841-5.672c-12.295 0-22.261 9.966-22.261 22.261 0 6.591 2.867 12.512 7.421 16.589v13.093h74.203v-13.093c4.552-4.077 7.419-9.997 7.419-16.589z\"/></svg>",
+  UA: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 85.333 512 341.333\"><path fill=\"#FFD700\" d=\"M0 85.337h512v341.326H0z\"/><path fill=\"#0057B7\" d=\"M0 85.337h512V256H0z\"/></svg>",
+  PL: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 85.333 512 341.333\"><g fill=\"#FFF\"><path d=\"M0 85.337h512v341.326H0z\"/><path d=\"M0 85.337h512V256H0z\"/></g><path fill=\"#D80027\" d=\"M0 256h512v170.663H0z\"/></svg>",
+  RS: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 85.333 512 341.333\"><path fill=\"#0052B4\" d=\"M0 85.331h512v341.337H0z\"/><path fill=\"#D80027\" d=\"M0 85.331h512v113.775H0z\"/><path fill=\"#FFF\" d=\"M0 312.882h512v113.775H0z\"/><path fill=\"#D80027\" d=\"M129.468 181.793v85.136c0 48.429 63.267 63.267 63.267 63.267S256 315.356 256 266.929v-85.136H129.468z\"/><g fill=\"#FFDA44\"><path d=\"M155.634 196.634h74.201v-29.681l-14.841 7.42-22.261-22.26-22.259 22.26-14.84-7.42zM241.16 278.782l-48.231-48.231-48.231 48.231 15.741 15.74 32.49-32.49 32.49 32.49z\"/></g><path fill=\"#FFF\" d=\"M241.16 233.734h-22.504a14.74 14.74 0 0 0 2.001-7.418c0-8.196-6.645-14.84-14.84-14.84-5.663 0-10.581 3.172-13.083 7.836-2.502-4.663-7.421-7.836-13.083-7.836-8.195 0-14.84 6.644-14.84 14.84 0 2.706.736 5.235 2.001 7.418h-22.114c0 8.196 7.139 14.84 15.334 14.84h-.494c0 8.196 6.644 14.84 14.84 14.84 0 7.257 5.211 13.286 12.094 14.576l-11.694 26.401a48.075 48.075 0 0 0 18.149 3.544 48.079 48.079 0 0 0 18.149-3.544l-11.694-26.401c6.883-1.29 12.094-7.319 12.094-14.576 8.196 0 14.84-6.644 14.84-14.84h-.494c8.199 0 15.338-6.644 15.338-14.84z\"/></svg>",
+  HR: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#FFF\" d=\"M0 0h513v342H0z\"/><path fill=\"#D80027\" d=\"M0 0h513v114H0z\"/><path fill=\"#0052B4\" d=\"M0 228h513v114H0z\"/><g fill=\"#338AF3\"><path d=\"M309.3 113.2v-44l17.5-14.4 17.7 14.4v44zM203.7 113.2v-44l-17.3-14.4-17.9 14.4v44zM238.9 113.2v-44l17.6-14.4 17.6 14.4v44z\"/></g><g fill=\"#0052B4\"><path d=\"M309.3 113.2h-35.2v-44l17.5-14.4 17.7 14.4zM238.9 113.2h-35.2v-44l17.5-14.4 17.7 14.4z\"/></g><path stroke=\"#D80027\" fill=\"#FFF\" d=\"M168.5 113.2v101.9c0 24.3 14.4 46.2 35.4 59.4 21.3 13.4 42.1 14.7 52.6 14.7s31.4-1.7 52.6-14.8c21-13 35.4-35.1 35.4-59.3V113.2h-176z\"/><g fill=\"#D80027\"><path d=\"M168.5 113.2h35.2v35.2h-35.2zM238.9 113.2h35.2v35.2h-35.2zM309.3 113.2h35.2v35.2h-35.2zM203.7 148.4h35.2v35.2h-35.2zM274.1 148.4h35.2v35.2h-35.2zM168.5 183.6h35.2v35.2h-35.2zM203.7 218.8h35.2V254h-35.2zM238.9 183.6h35.2v35.2h-35.2zM309.3 183.6h35.2v35.2h-35.2zM274.1 218.8h35.2V254h-35.2zM309.3 274.3c8.6-5.4 16.2-12.3 22-20.3h-22v20.3zM181.7 254c5.8 8 13.3 14.9 22 20.4V254h-22zM238.9 254v33.7c7.2 1.2 13.3 1.5 17.6 1.5 4.3 0 10.4-.3 17.6-1.6V254h-35.2z\"/></g></svg>",
+  AM: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#0033A0\" d=\"M0 0h513v342H0z\"/><path fill=\"#D90012\" d=\"M0 0h513v114H0z\"/><path fill=\"#F2A800\" d=\"M0 228h513v114H0z\"/></svg>",
+  AZ: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#ef3340\" d=\"M0 0h513v342H0z\"/><path fill=\"#00b5e2\" d=\"M0 0h513v114H0z\"/><path fill=\"#509e2f\" d=\"M0 228h513v114H0z\"/><g fill=\"#FFF\"><path d=\"M265.6 212.6c-23 0-41.6-18.6-41.6-41.6s18.6-41.6 41.6-41.6c7.2 0 13.9 1.8 19.8 5-9.2-9-21.9-14.6-35.8-14.6-28.3 0-51.2 22.9-51.2 51.2s22.9 51.2 51.2 51.2c13.9 0 26.6-5.6 35.8-14.6-5.9 3.2-12.6 5-19.8 5z\"/><path d=\"m297.6 142.2 5.5 15.5 14.9-7.1-7.1 14.9 15.5 5.5-15.5 5.5 7.1 14.9-14.9-7.1-5.5 15.5-5.5-15.5-14.9 7.1 7.1-14.9-15.5-5.5 15.5-5.5-7.1-14.9 14.9 7.1z\"/></g></svg>",
+  GE: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 22.5 15\"><path fill=\"#FFF\" d=\"M0 0h22.5v15H0V0z\"/><path fill=\"#eb000e\" d=\"M9.75 6H0v3h9.75v6h3V9h9.75V6h-9.75V0h-3v6z\"/><path fill=\"#eb000e\" d=\"m17.3 2.7-.2-1.2h1l-.2 1.2 1.2-.2v1l-1.2-.2.2 1.2h-1l.2-1.2-1.2.2v-1l1.2.2zm-12.7 0-.2-1.2h1l-.2 1.2 1.2-.2v1l-1.2-.2.2 1.2h-1l.2-1.2-1.2.2v-1l1.2.2zm0 9-.2-1.2h1l-.2 1.2 1.2-.2v1l-1.2-.2.2 1.2h-1l.2-1.2-1.2.2v-1l1.2.2zm12.7 0-.2-1.2h1l-.2 1.2 1.2-.2v1l-1.2-.2.2 1.2h-1l.2-1.2-1.2.2v-1l1.2.2z\"/></svg>",
+  CZ: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#11457e\" d=\"M0 0h513v342H0z\"/><path fill=\"#d7141a\" d=\"M513 171v171H0l215-171z\"/><path fill=\"#FFF\" d=\"M513 0v171H215.185L0 0z\"/></svg>",
+  SI: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 85.333 512 341.333\"><path fill=\"#FFF\" d=\"M0 85.337h512v341.326H0z\"/><path fill=\"#0052B4\" d=\"M0 199.112h512v113.775H0z\"/><path fill=\"#D80027\" d=\"M0 312.888h512v113.775H0z\"/><path fill=\"#FFF\" d=\"M233.606 196.639v14.837c0 34.081-44.522 44.522-44.522 44.522s-44.522-10.44-44.522-44.522v-14.837l-.145-44.188 89.043-.266.146 44.454z\"/><path fill=\"#0052B4\" d=\"M233.606 196.639v14.837c0 34.081-44.522 44.522-44.522 44.522s-44.522-10.44-44.522-44.522v-14.837l-.145-44.188 89.043-.266.146 44.454z\"/><path fill=\"#FFF\" d=\"M233.606 196.639v14.837c0 34.081-44.522 44.522-44.522 44.522s-44.522-10.44-44.522-44.522v-14.837l14.848 14.837 29.674-22.261 29.685 22.261 14.837-14.837z\"/></svg>",
+  RO: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 85.333 512 341.333\"><path fill=\"#FCD116\" d=\"M0 85.331h512v341.326H0z\"/><path fill=\"#002B7F\" d=\"M0 85.331h170.663v341.337H0z\"/><path fill=\"#CE1126\" d=\"M341.337 85.331H512v341.337H341.337z\"/></svg>",
+  MD: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#FFD200\" d=\"M0 0h513v342H0z\"/><path fill=\"#CC092F\" d=\"M342 0h171v342H342z\"/><path fill=\"#0046AE\" d=\"M0 0h171v342H0z\"/><path fill=\"#AF7F59\" d=\"M206.2 129.1h33.2L256 79.3l16.6 49.8h33.2v99.6L256 262l-49.8-33.2v-99.7zm33.2 33.3v49.8h33.2v-49.8h-33.2z\"/></svg>",
+  BG: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#00966e\" d=\"M0 0h513v342H0z\"/><path fill=\"#FFF\" d=\"M0 0h513v114H0z\"/><path fill=\"#d62612\" d=\"M0 228h513v114H0z\"/></svg>",
+  AL: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 90 60\"><path fill=\"#ED2024\" d=\"M0 0h90v60H0z\"/><path fill=\"#212121\" d=\"M32.5 12.2v16l7.1 2.5-5 4.9 2.4 3 5.3-5.5 1.2 2.3-3 4.9 3.6 5.6-1.8 2.6 2.8 3.6 2.7-3.7-1.5-2.6 3-5.8-2.7-4.6 1.2-2.3 5.2 5.5 2.5-2.9-5.2-5.1 7.2-2.6V12.2l-5.2 1.9-.1 3.8-3.3.3v-2.6l1.7-2.3 5.6-2.2-2.3-.4 1.4-1.2.9.4-.8-1.4L54 9l-1-1.1L47.5 9l1.4 1.1-3.8 4.9-3.8-4.8 1.3-1.1-5-1.2L36.2 9l-1.5-.4-.8 1.4.9-.6 1.6 1.1-2.3.5 5.5 2 1.6 2.3v2.9l-3.3-.3v-3.6z\"/><g fill=\"#212121\"><path d=\"M26.2 25h6.4v2.5h-6.4zM26.2 20.9h6.4v2.7h-6.4zM26.2 16.7h6.4v2.6h-6.4zM26.2 12.7h6.4v2.5h-6.4z\"/></g><g fill=\"#212121\"><path d=\"M57.4 25h6.4v2.5h-6.4zM57.4 20.9h6.4v2.7h-6.4zM57.4 16.7h6.4v2.6h-6.4zM57.4 12.7h6.4v2.5h-6.4z\"/></g><path fill=\"#212121\" d=\"M53.4 36.1h6.4V38h-6.4zM30.2 36.1h6.4V38h-6.4z\"/></svg>",
+  ME: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#E6BE53\" d=\"M0 0h513v342H0z\"/><path fill=\"#E01D24\" d=\"M20 20h473v302H20z\"/><path fill=\"#E6BE53\" d=\"M248.5 112.9c4.4 4.4 11.6 4.4 16 0l-4.7 4.7 22.7-22.7c4.9-4.5 12.1-5.6 18.2-2.8l2.1 1c5.7 2.9 6.7 8.7 2.3 13.1l4.7-4.7-22.8 22.8c-4.5 4.9-5.6 12.1-2.8 18.2l1 2.1c2.9 5.7 5.1 15.4 5.1 21.6v-11.3c0 6.2 4.4 9.1 10.2 6.2l2.1-1c5.7-2.9 6.7-8.7 2.3-13.1l4.7 4.7c-4.4-4.4-4.4-11.6 0-16l-4.7 4.7c5.2-5.5 9.6-11.6 13.1-18.2l1-2.1c2.9-5.7 6.3-15.1 7.9-21.2l5.8-23.3c1.5-6 5.9-6.8 9.6-1.8l20.2 26.9c3.8 5.1 6.9 14 6.9 20.6v22.4c0 6.3-2.2 15.8-5.1 21.7l-1 2.1c-3.5 6.6-7.9 12.7-13.1 18.2l-6.8 6.8c-5.4 5.2-11.5 9.6-18.2 13.1l-2.1 1c-5.7 2.9-15.5 5.1-21.6 5.1-6.2 0-6.9 2.2-1.1 5.1l2.1 1c5.7 2.9 13.8 8.7 18.2 13.1l-4.7-4.7c4.4 4.4 11.6 4.4 16 0l-4.7 4.7c4.4-4.4 11.6-4.4 16 0L339 226c4.6 4.9 5.7 12.1 2.9 18.2l-1 2.1c-2.9 5.7-10.4 10.2-16.4 10.2-7.5-.3-14.8-2-21.6-5.1l-2.1-1c-6.5-3.6-11.8-8.9-15.4-15.4l-1-2.1c-2.9-5.7-8.7-6.7-13.1-2.3l4.7-4.7c-4.4 4.7-5.2 11.8-1.8 17.3l10.3 15.4c3.4 5.1 2 12.1-3.1 15.5L266 284.4c-5.7 3.4-12.8 3.4-18.6 0L232 274.1c-5.1-3.4-6.5-10.3-3.1-15.5l10.3-15.4c3.4-5.5 2.6-12.6-1.8-17.3l4.7 4.7c-4.4-4.4-10.2-3.6-13.1 2.3l-1 2.1c-2.9 5.7-9.5 12.4-15.4 15.4l-2.1 1c-5.7 2.9-15.5 5.1-21.6 5.1-6.9-.3-13.1-4.2-16.4-10.2l-1-2.1c-2.8-6.1-1.6-13.3 2.9-18.2l-4.7 4.7c4.4-4.4 11.6-4.4 16 0L181 226c4.4 4.4 11.6 4.4 16 0l-4.7 4.7c5.5-5.2 11.6-9.6 18.2-13.1l2.1-1c5.7-2.9 5-5.1-1.1-5.1-7.5-.3-14.8-2-21.6-5.1l-2.1-1c-6.6-3.5-12.7-7.9-18.2-13.1l-6.8-6.8c-5.2-5.4-9.6-11.5-13.1-18.2l-1-2.1c-3.1-6.8-4.9-14.2-5.1-21.7V121c0-6.3 3.1-15.6 6.9-20.6l20.2-26.9c3.8-5.1 8.1-4.3 9.6 1.8l5.8 23.3c2 7.3 4.6 14.4 7.9 21.2l1 2.1c2.9 5.7 8.7 13.8 13.1 18.2l-4.7-4.7c4.4 4.4 4.4 11.6 0 16l4.7-4.7c-4.4 4.4-3.6 10.2 2.3 13.1l2.1 1c5.7 2.9 10.2 0 10.2-6.2v11.3c0-6.2 2.2-15.7 5.1-21.6l1-2.1c2.8-6.1 1.7-13.2-2.8-18.2l-22.7-22.7 4.7 4.7c-4.4-4.4-3.6-10.2 2.3-13.1l2.1-1c6.1-2.8 13.2-1.7 18.2 2.8l22.7 22.7-4.8-4.5zm-18-40.7c-4.4-4.4-3.2-9.5 2.8-11.5l12.4-4.2c6-2 15.5-2 21.5 0l12.4 4.2c6 2 7.2 7.1 2.8 11.5l-6.8 6.8c-5.3 4.7-12.1 7.5-19.2 7.9-6.2 0-14.8-3.5-19.2-7.9.1 0-6.7-6.8-6.7-6.8z\"/><path fill=\"#215F90\" d=\"M233.9 200.2c0 6.2 1.7 6.4 4.2.5 0 0 7.1-23.2 18.4-23.2 11.3 0 18.6 23.6 18.6 23.6 2.2 5.7 4 5.3 4-1.1v-11.2c0-18.7-10.1-33.9-22.6-33.9-12.5 0-22.6 15.2-22.6 33.9v11.4z\"/></svg>",
+  MK: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 85.333 512 341.333\"><path fill=\"#FFDA44\" d=\"M0 85.333h512V426.67H0z\"/><g fill=\"#D80027\"><path d=\"M383.875 426.662 256 252.286l26.827 174.376zM133.565 85.33 256 252.286 230.314 85.33zM229.171 426.662 256 252.286 128.124 426.662zM0 85.33V212.9l256 39.386L28.333 85.33zM0 426.662h18.212L256 252.286 0 291.67zM256 252.286 512 212.9V85.33h-28.331zM281.686 85.33 256 252.286 378.434 85.33zM512 426.662V291.671l-256-39.385 237.787 174.376z\"/><circle cx=\"256\" cy=\"252.29\" r=\"59.359\"/></g><circle fill=\"#FFDA44\" cx=\"256\" cy=\"252.29\" r=\"44.522\"/></svg>",
+  TR: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#E30A17\" d=\"M0 0h513v342H0z\"/><path fill=\"#FFF\" d=\"M259.7 118.6c-13.1-9.5-29-14.6-45.3-14.5-40.8 0-73.8 30.8-73.8 68.9s33.1 68.9 73.8 68.9c17.1 0 32.9-5.4 45.3-14.5-30 38.6-85.7 45.6-124.3 15.5s-45.6-85.7-15.5-124.3 85.7-45.6 124.3-15.5c5.8 4.5 11 9.8 15.5 15.5zm39.9 65.8-18.1 21.9 1.2-28.4-26.4-10.4 27.3-7.6 1.8-28.3 15.6 23.7 27.5-7.1-17.5 22 15.3 23.9-26.7-9.7z\"/></svg>",
+  HU: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#FFF\" d=\"M0 0h513v342H0z\"/><path fill=\"#CE2939\" d=\"M0 0h513v114H0z\"/><path fill=\"#477050\" d=\"M0 228h513v114H0z\"/></svg>",
+  SK: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 85.333 512 341.333\"><path fill=\"#FFF\" d=\"M0 85.337h512v341.326H0z\"/><path fill=\"#0052B4\" d=\"M0 196.641h512v118.717H0z\"/><path fill=\"#D80027\" d=\"M0 315.359h512v111.304H0z\"/><path fill=\"#FFF\" d=\"M129.468 181.799v85.136c0 48.429 63.267 63.267 63.267 63.267S256 315.362 256 266.935v-85.136H129.468z\"/><path fill=\"#D80027\" d=\"M146.126 184.294v81.941c0 5.472 1.215 10.64 3.623 15.485h85.97c2.408-4.844 3.623-10.012 3.623-15.485v-81.941h-93.216z\"/><path fill=\"#FFF\" d=\"M221.301 241.427h-21.425v-14.283h14.284v-14.283h-14.284v-14.284h-14.283v14.284h-14.282v14.283h14.282v14.283h-21.426v14.284h21.426v14.283h14.283v-14.283h21.425z\"/><path fill=\"#0052B4\" d=\"M169.232 301.658c9.204 5.783 18.66 9.143 23.502 10.636 4.842-1.494 14.298-4.852 23.502-10.636 9.282-5.833 15.79-12.506 19.484-19.939a24.878 24.878 0 0 0-14.418-4.583c-1.956 0-3.856.232-5.682.657-3.871-8.796-12.658-14.94-22.884-14.94-10.227 0-19.013 6.144-22.884 14.94a25.048 25.048 0 0 0-5.682-.657 24.88 24.88 0 0 0-14.418 4.583c3.691 7.433 10.198 14.106 19.48 19.939z\"/></svg>",
+  BA: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#10338C\" d=\"M0 0h513.1v342H0z\"/><path fill=\"#F6C500\" d=\"M99.9 0h342v342\"/><g fill=\"#FFF\"><path d=\"M19.9 21.1 40.3 6.2 60.9 21 54 0H26.7z\"/><path d=\"M92.3 25.5 84.4 1.3l-7.8 24.2H51.3l20.5 14.8-7.8 24 20.4-14.8L105 64.3l-7.9-24 20.5-14.9z\"/><path d=\"m136.3 69.2-7.8-24-7.8 24H95.5l20.4 14.9-7.8 24 20.4-14.8 20.6 14.8-7.8-24 20.4-14.9z\"/><path d=\"m179.4 112.3-7.8-24.1-7.8 24.1h-25.3l20.5 14.9-7.8 24 20.4-14.8 20.6 14.8-7.9-24 20.5-15z\"/><path d=\"m222.5 155.3-7.8-24-7.8 24h-25.4l20.6 15-7.8 24 20.4-14.9 20.4 14.9-7.8-24 20.6-15z\"/><path d=\"m265.6 198.4-7.8-24-7.8 24h-25.4l20.6 14.9-7.8 24.1 20.4-14.9 20.4 14.9-7.8-24.2 20.5-14.8z\"/><path d=\"m308.7 241.5-7.9-24-7.8 24h-25.3l20.5 14.8-7.9 24.2 20.6-14.9 20.4 14.8-7.8-24.1 20.5-14.8z\"/><path d=\"m351.7 284.6-7.8-24.2-7.8 24.2h-25.3l20.4 14.8-7.8 24.1 20.5-14.9 20.5 14.9-7.8-24.1 20.4-14.8z\"/><path d=\"m387 303.5-7.9 24.1-25.3.1 19.8 14.3h26.6l19.9-14.4h-25.3z\"/></g></svg>",
+  AD: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#FFDA44\" d=\"M0 0h513v342H0z\"/><path fill=\"#0052B4\" d=\"M0 0h171v342H0z\"/><path fill=\"#D80027\" d=\"M342 0h171v342H342zM198.9 113.6H256v64.8h-57.1z\"/><g stroke=\"#D80027\" stroke-width=\"7\"><path d=\"M267.6 113.6v64.7M284.2 113.6v64.7M300.8 113.6v64.7\"/></g><g stroke=\"#D80027\" stroke-width=\"5\"><path d=\"M247.4 178.4v64.7M234.1 178.4v64.7M220.8 178.5v53.9M207.1 178.5v47.1\"/></g><path fill=\"#FFDA44\" d=\"m199.9 146 27.6-32.4 28.5 32.3-28.1 32.4z\"/><path fill=\"#BC8B00\" d=\"M182.2 95.9v92.2c0 34.3 27.3 54.2 48.6 64.5-.8 1.4 25.1 8.3 25.1 8.3s25.9-6.9 25.1-8.3c21.4-10.3 48.6-30.1 48.6-64.5V95.9H182.2zm129.9 92.2c0 16.9-10 29.4-32.8 43.9-8.6 5.5-17.5 9-23.3 11-5.8-2-14.7-5.5-23.3-11-22.8-14.5-32.8-28-32.8-43.9v-74.5h112.2v74.5z\"/><path fill=\"#D80027\" d=\"M264.4 188.9h29.5v8.6h-29.5zM264.4 206.5h29.5v8.6h-29.5z\"/></svg>",
+  MC: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 85.333 512 341.333\"><path fill=\"#FFF\" d=\"M0 85.333h512v341.333H0z\"/><path fill=\"#CE1126\" d=\"M0 85.333h512V256H0z\"/></svg>",
+  MA: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#C1272D\" d=\"M0 .3V342h513V.3z\"/><path fill=\"#006233\" d=\"M359.8 148.9h-73.3l-22.7-69.7-22.7 69.7h-73.3l59.3 43.1-22.7 69.7 59.3-43.1 59.3 43.1-22.5-69.7 59.3-43.1zm-116.1 37.7 7.7-23.6h24.8l7.7 23.6-20.1 14.6-20.1-14.6zm27.9-37.7H256l7.8-24 7.8 24zm24.3 29-4.8-14.9h25.3l-20.5 14.9zM236.6 163l-4.8 14.9-20.5-14.9h25.3zm-5.3 61.8 7.8-24 12.6 9.2-20.4 14.8zm44.5-14.9 12.6-9.2 7.8 24-20.4-14.8z\"/></svg>",
+  RU: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 85.333 512 341.333\"><path fill=\"#0039A6\" d=\"M0 85.333h512V426.67H0z\"/><path fill=\"#FFF\" d=\"M0 85.333h512v113.775H0z\"/><path fill=\"#D52B1E\" d=\"M0 312.884h512v113.775H0z\"/></svg>",
+  BY: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 513 342\"><path fill=\"#007C30\" d=\"M0 0h513v342H0z\"/><path fill=\"#CE1720\" d=\"M0 230h513V0H0\"/><path fill=\"#FFF\" d=\"M100 230V0H0v342h513-413z\"/><g fill=\"#CE1720\"><path d=\"M28 159.6 8.6 128.2 28 97.4l19.3 30.8zM72.6 159.6l-19.3-31.4 19.3-30.8L92 128.2zM28 241.2 8.6 209.8 28 179l19.3 30.8zM72.6 241.2l-19.3-31.4L72.6 179 92 209.8z\"/></g><g fill=\"none\" stroke=\"#CE1720\" stroke-width=\"7\"><path d=\"m28 73.8-16.1-26L28 22.2l16 25.6zM72.6 73.8l-16-26 16-25.6 16.1 25.6zM28 318l-16.1-26.1L28 266.3l16 25.6zM72.6 318l-16-26.1 16-25.6 16.1 25.6z\"/></g></svg>",
+};
+
+const FLAG_URI = {};
+const flagSrc = (code) =>
+  FLAG_URI[code] || (FLAG_URI[code] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(FLAG_SVG[code]));
 
 const flag = (code, size = "") =>
   `<span class="flag ${size}" role="img" aria-label="${esc(nameOf(code))} flag">` +
-  `<svg viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">${FLAG_ART[code]}</svg></span>`;
+  (FLAG_SVG[code]
+    ? `<img src="${flagSrc(code)}" alt="" draggable="false" decoding="async">`
+    : `<svg viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">${FLAG_ART[code] || ""}</svg>`) +
+  `</span>`;
 
 const CROWN_SVG =
   `<svg class="crown" viewBox="0 0 18 14" aria-hidden="true"><path fill="currentColor" d="M1 4l4 3 4-6 4 6 4-3-1.6 9H2.6z"/></svg>`;
@@ -514,9 +637,21 @@ function loadCareer() {
     if (!raw) return null;
     const c = JSON.parse(raw);
     const valid =
-      c && c.player && byCode[c.player] && c.aff && CODES.every((k) => c.aff[k]) &&
+      c && c.player && byCode[c.player] && c.aff &&
       (c.style || c.nextStyle) && c.gov && (!c.current || (c.current.participants && c.current.budget));
-    return valid ? c : null;
+    if (!valid) return null;
+    // Saves from before the full country list: fill in the newcomers.
+    for (const v of CODES) {
+      c.aff[v] = c.aff[v] || {};
+      for (const t of CODES) if (v !== t && typeof c.aff[v][t] !== "number") c.aff[v][t] = baseAff(v, t);
+      if (typeof c.gov[v] !== "number") c.gov[v] = DELEGATIONS[v].gov;
+      c.govTrend[v] = c.govTrend[v] || 0;
+      c.govNote[v] = c.govNote[v] || DELEGATIONS[v].why;
+      c.dnqStreak[v] = c.dnqStreak[v] || 0;
+    }
+    // A season begun before the newcomers existed restarts cleanly.
+    if (c.current && !CODES.every((k) => k in c.current.quality)) c.current = null;
+    return c;
   } catch (e) {
     return null;
   }
@@ -730,15 +865,17 @@ function startSeason() {
   const before = new Set(career.lastParticipants);
   // Weak government backing makes a withdrawal more likely ("for financial reasons").
   const fundingFactor = (c) => (career.gov[c] < 0.3 ? 0.55 : career.gov[c] < 0.4 ? 0.85 : 1);
+  const chance = (c) =>
+    EXCLUDED.includes(c) ? 0 : Math.max(PARTICIPATION[c] / CONTESTS_COUNTED, SURPRISE_RETURN) * fundingFactor(c);
   const participants = CODES.filter(
-    (c) =>
-      c === career.host || c === career.player ||
-      Math.random() < (PARTICIPATION[c] / CONTESTS_COUNTED) * fundingFactor(c)
+    (c) => c === career.host || c === career.player || Math.random() < chance(c)
   );
   const entered = new Set(participants);
   const announcements = CODES.map((c) => ({
     code: c,
-    status: !entered.has(c) ? "withdraws" : before.has(c) ? "confirmed" : "returns",
+    status: entered.has(c)
+      ? before.has(c) ? "confirmed" : "returns"
+      : EXCLUDED.includes(c) ? "excluded" : before.has(c) ? "withdraws" : "absent",
   }));
   career.lastParticipants = participants;
 
@@ -935,7 +1072,9 @@ function openSelect() {
     btn.className = "country-btn";
     btn.type = "button";
     btn.innerHTML = `${flag(c.code, "flag-lg")}<span><strong>${esc(c.name)}</strong>
-      <small>${isBigFive(c.code) ? `<b class="big5">Big Five</b> &middot; ` : ""}${n} ${n === 1 ? "neighbour" : "neighbours"}</small></span>`;
+      <small>${isBigFive(c.code) ? `<b class="big5">Big Five</b> &middot; ` : ""}${
+        EXCLUDED.includes(c.code) ? `<b class="excluded-tag">Excluded</b> &middot; ` : PARTICIPATION[c.code] <= 3 ? `<b class="rare-tag">Rarely enters</b> &middot; ` : ""
+      }${n} ${n === 1 ? "neighbour" : "neighbours"}</small></span>`;
     btn.addEventListener("click", () => {
       clearSave();
       newCareer(c.code);
@@ -1157,7 +1296,7 @@ function openLineup() {
   // Broadcasters confirm in random order; tiles flip one after another.
   const order = shuffle(cur.announcements);
   const stepMs = reducedMotion() ? 0 : 70;
-  const label = { confirmed: "Confirmed", returns: "Returns", withdraws: "Withdraws" };
+  const label = { confirmed: "Confirmed", returns: "Returns", withdraws: "Withdraws", absent: "Not taking part", excluded: "Excluded" };
   $("lineupGrid").innerHTML = order
     .map(
       (a, i) => `<div class="tile ${a.status} ${a.code === p ? "is-you" : ""}" style="--d:${i * stepMs}ms">
@@ -1177,7 +1316,7 @@ function openLineup() {
   const countEl = $("lineupCount");
   countEl.textContent = "0";
   order.forEach((a, i) => {
-    if (a.status === "withdraws") return;
+    if (a.status !== "confirmed" && a.status !== "returns") return;
     lineupTimers.push(setTimeout(() => (countEl.textContent = ++count), i * stepMs + 300 * (stepMs ? 1 : 0)));
   });
 
@@ -1185,7 +1324,7 @@ function openLineup() {
   const out = order.filter((a) => a.status === "withdraws").map((a) => nameOf(a.code));
   const back = order.filter((a) => a.status === "returns").map((a) => nameOf(a.code));
   const parts = [`${n} countries will compete.`];
-  if (out.length) parts.push(`Not taking part: ${out.join(", ")}.`);
+  if (out.length) parts.push(`Withdrawn: ${out.join(", ")}.`);
   if (back.length) parts.push(`Returning: ${back.join(", ")}.`);
   const rich = cur.participants.slice().sort((a, b) => cur.budget[b] - cur.budget[a]).slice(0, 3);
   parts.push(`Biggest budgets: ${rich.map((c) => `${nameOf(c)} (${money(cur.budget[c])})`).join(", ")}.`);
