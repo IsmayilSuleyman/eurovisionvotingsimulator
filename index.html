@@ -25,9 +25,10 @@
         <p class="eyebrow">A Eurovision voting game</p>
         <h1 class="title-mark"><span class="title-12">12</span><span class="title-words">Douze<br />Points</span></h1>
         <p class="title-lede">
-          Pick a country and play it season after season. Juries remember who
-          voted for them, neighbours stick together, and every twelve you hand
-          out is a favour someone may return next year.
+          Pick a country and play it season after season. Get through the
+          semi-final, then fight for the trophy. Juries remember who voted for
+          them, neighbours stick together, and every twelve you hand out is a
+          favour someone may return next year.
         </p>
         <div class="title-actions" id="titleActions"></div>
       </div>
@@ -37,9 +38,32 @@
     <section class="screen" id="screen-select">
       <div class="screen-head">
         <h2>Choose your country</h2>
-        <p>Neighbours start out friendly. Everyone else has to be won over.</p>
+        <p>The Big Five go straight to the final; everyone else has to qualify from a semi.
+          Neighbours start out friendly. Everyone else has to be won over.</p>
       </div>
       <div class="country-grid" id="countryGrid"></div>
+    </section>
+
+    <!-- ============ Line-up announcements ============ -->
+    <section class="screen" id="screen-lineup">
+      <div class="lineup">
+        <div class="host-banner">
+          <p class="eyebrow" id="lineupEyebrow"></p>
+          <h2 id="lineupCity"></h2>
+          <p class="slogan" id="lineupSlogan"></p>
+          <p class="host-by" id="lineupHostBy"></p>
+        </div>
+        <div class="lineup-head">
+          <h3>Who's coming?</h3>
+          <div class="lineup-count"><span id="lineupCount" aria-live="polite">0</span><small>countries confirmed</small></div>
+        </div>
+        <div class="lineup-grid" id="lineupGrid"></div>
+        <div class="lineup-memory" id="lineupMemory"></div>
+        <div class="lineup-foot">
+          <p class="lineup-note" id="lineupNote" aria-live="polite"></p>
+          <button class="btn btn-primary" id="lineupGo" type="button">Start the campaign</button>
+        </div>
+      </div>
     </section>
 
     <!-- ============ Campaign ============ -->
@@ -49,36 +73,21 @@
           <div class="entry-card" id="entryCard"></div>
 
           <div class="actions-head">
-            <h3>Campaign</h3>
-            <div class="tokens" id="tokens" aria-label="Campaign moves left"></div>
+            <h3>Campaign budget</h3>
+            <div class="budget-left" id="budgetLeft"></div>
           </div>
-          <div class="action-list">
-            <div class="action">
-              <div class="action-copy">
-                <h4>Studio session</h4>
-                <p>Polish the song. Makes every jury and viewer like it a little more.</p>
-              </div>
-              <button class="btn" id="actStudio" type="button">Record</button>
-            </div>
-            <div class="action">
-              <div class="action-copy">
-                <h4>Charm offensive</h4>
-                <p>Court one country hard. Big goodwill boost with them alone.</p>
-                <select id="charmSelect" aria-label="Country to charm"></select>
-              </div>
-              <button class="btn" id="actCharm" type="button">Charm</button>
-            </div>
-            <div class="action">
-              <div class="action-copy">
-                <h4>Promo tour</h4>
-                <p>Tour a whole region. Smaller boost with every country in it.</p>
-                <select id="tourSelect" aria-label="Region to tour"></select>
-              </div>
-              <button class="btn" id="actTour" type="button">Tour</button>
-            </div>
-          </div>
+          <div class="budget-bar"><span id="budgetBar"></span></div>
+          <p class="gov-note" id="govNote"></p>
+          <div class="action-list" id="actionList"></div>
           <p class="campaign-log" id="campaignLog" aria-live="polite"></p>
+          <p class="save-hint">Money you don't spend goes back to the broadcaster, and governments like a thrifty delegation.</p>
           <button class="btn btn-primary btn-wide" id="toFinal" type="button">Go to the Grand Final</button>
+
+          <div class="budgets-box">
+            <h3>Delegation budgets</h3>
+            <p class="empty">Set by each country's hype and how keen its government is. Hover a row to see why.</p>
+            <div class="table-wrap"><table class="budget-table" id="budgetTable"></table></div>
+          </div>
         </div>
 
         <aside class="goodwill">
@@ -88,6 +97,29 @@
           </div>
           <ol class="goodwill-list" id="goodwillList"></ol>
         </aside>
+      </div>
+    </section>
+
+    <!-- ============ Semi-final ============ -->
+    <section class="screen" id="screen-semi">
+      <div class="semi">
+        <div class="semi-head">
+          <div>
+            <p class="eyebrow" id="semiEyebrow"></p>
+            <h2 id="semiTitle">Who goes through?</h2>
+            <p class="semi-sub" id="semiSub" aria-live="polite"></p>
+          </div>
+          <div class="semi-count" id="semiCount" aria-label="Qualifiers announced"></div>
+        </div>
+        <div class="semi-grid" id="semiGrid"></div>
+        <div class="semi-foot">
+          <div class="semi-autos" id="semiAutos"></div>
+          <div class="semi-actions">
+            <button class="btn btn-ghost" id="semiAll" type="button">Reveal all</button>
+            <button class="btn" id="semiScores" type="button" hidden>Show the scores</button>
+            <button class="btn btn-primary" id="semiNext" type="button">Open the first envelope</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -107,6 +139,7 @@
               <option value="0.45">Fast</option>
             </select>
           </label>
+          <button class="btn btn-ghost btn-span" id="btnSkip" type="button">Skip the juries</button>
         </div>
         <ul class="legend">
           <li><span class="swatch swatch-jury"></span>Jury points</li>

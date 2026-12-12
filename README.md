@@ -1,9 +1,9 @@
 # Douze Points: a Eurovision voting game
 
-A dependency-free browser game built around the Eurovision Song Contest
-scoreboard. Pick a country and play it season after season. Juries
-remember who voted for them, neighbours stick together, and every twelve
-you hand out is a favour someone may return next year.
+A dependency-free browser game built around the Eurovision Song Contest.
+Pick a country and run its delegation season after season. Get through
+the semi-final, spend your budget wisely, and build alliances, because
+every country remembers who voted for it and who didn't.
 
 ## Playing
 
@@ -13,49 +13,80 @@ Open `index.html` in a browser, or serve the folder:
 python3 -m http.server 8000   # then visit http://localhost:8000
 ```
 
-There's no build step. Your career saves automatically in the browser, so
-you can close the tab and pick up where you left off.
+There's no build step. Your career saves automatically in the browser.
 
-### A season
+## A season
 
-1. **Campaign.** You get three moves:
-   - **Studio session**: makes the song stronger (up to twice a season).
-   - **Charm offensive**: a big goodwill boost with one country.
-   - **Promo tour**: a smaller boost with every country in a region.
-2. **Grand Final, jury vote.** All 26 juries award 1–8, 10 and 12 points.
-   When your own jury is up, the show pauses and **you** pick where your
-   points go. Reward allies so they return the favour, or keep points away
-   from the countries you're racing.
-3. **Televote.** Public points are revealed one country at a time, from
-   last place after the juries up to first.
-4. **Results.** Your placing, your biggest supporters, who warmed to you,
-   and your career history.
+1. **Who's coming?** Broadcasters announce one by one whether they'll
+   compete. Each country's chance of entering comes from how many of the
+   14 contests held from 2011 to 2025 it entered (2020 was cancelled).
+   Luxembourg, back since 2024, rarely appears, while Sweden always does.
+   Weak government backing makes a withdrawal more likely. The host and
+   your own country always compete.
+2. **Campaign.** Spend your delegation's budget on studio sessions,
+   staging (which can flop), PR & social media (televote hype), the
+   pre-party circuit, charm offensives and promo tours. Rival delegations
+   spend their own budgets too, and the table shows what they bought.
+3. **Semi-finals.** The Big Five (France, Germany, Italy, Spain, UK) and
+   the host go straight to the final. Everyone else is drawn into two
+   semis, and the top 10 of each qualify. Qualifiers are revealed
+   envelope by envelope with scores hidden, like the real show. **Your
+   country may not qualify.**
+4. **Grand Final.** Up to 26 finalists, and every competing country votes.
+   When your jury comes up, you hand out the points yourself, even if
+   you didn't qualify.
+5. **Results.** Placing, supporters, goodwill shifts, next year's funding,
+   and the alliances and grudges forming across Europe. If you won, you
+   choose next year's host city, slogan and stage look.
 
-You can also **just watch a show** without a country of your own.
+## The systems
 
-### How the memory works
+### Memory (every country, not just yours)
 
-Every country keeps a goodwill score towards every other country:
-
-| Source | Effect |
+| What happened | Effect on goodwill |
 | --- | --- |
-| Neighbours, shared language, diaspora | Start with goodwill (+6) |
-| Receiving jury points | Big goodwill boost for whoever gave them |
-| Giving jury points | Small boost for the receiver (voting habit) |
-| Receiving televote points | Smaller boost for the giving country |
-| Charm offensive / promo tour | Boosts towards you |
-| A new season | Everything fades about 40% back towards the baseline |
+| Neighbours, shared language, diaspora | Start friendly |
+| A country gave you jury points | You like it more (gratitude) |
+| You gave a country points | You keep liking it a bit more (habit) |
+| A country gave you televote points | You like it a bit more |
+| A country could have voted for you but gave nothing | You like it less; more if it's a neighbour |
+| Semi-final votes | Remembered at half strength |
+| A new season | Memories fade about 40% back toward the baseline |
 
-Goodwill feeds into how juries (lightly) and televoters (heavily) rank
-songs, so alliances you build carry over for a few seasons. Armenia and
-Azerbaijan never exchange points.
+### Budgets and government backing
 
-## Controls during the show
+Each season's budget = the country's economic ceiling × government
+backing × hype (last result, popularity, this year's buzz), cut by 20%
+for the host because the broadcaster is paying for the show.
+
+Government backing starts from a baseline with a reason (for example,
+Melodifestivalen makes Sweden's SVT a big spender, Moldova withdrew in
+2025 citing cost, and Azerbaijan has long used the contest as a showcase).
+After each contest it shifts:
+
+- **Results:** a win or a top five boosts funding. Finishing near the
+  bottom or missing the final cuts it, and repeated misses bring scrutiny.
+- **Hosting:** prestige goes up, but the delegation's budget is squeezed.
+- **Thrift:** coming in well under budget earns some trust.
+- **Politics:** a new government can swing support either way.
+- **Over time**, backing drifts back toward each country's baseline.
+
+### Hosting
+
+The winner hosts the next contest and picks a city, a slogan and a stage
+look, which re-colours the game. Each country has its own cities and
+slogans. Slogans first used at real contests are included (e.g. Sweden's
+"Come Together", Austria's "Building Bridges", Azerbaijan's
+"Light Your Fire!"); the rest are written for the game. Season 1 is
+Vienna 2026 under the real "United by Music" slogan.
+
+## Controls during the final
 
 | Control | Action |
 | --- | --- |
 | **Next** / <kbd>Space</kbd> | Advance one beat |
 | **Autoplay** / <kbd>A</kbd> | Run the show by itself (it pauses for your jury) |
+| **Skip the juries** | Jump to the televote (it stops at your jury) |
 | **Speed** | Slow, Normal or Fast |
 
 ## Files
@@ -64,6 +95,6 @@ Azerbaijan never exchange points.
 | --- | --- |
 | `index.html` | Screens and overlays |
 | `styles.css` | Visual design and animations |
-| `app.js` | Game state, memory model, vote generation, scoreboard animation |
+| `app.js` | Game data and logic: participation, budgets, memory, voting, scoreboard |
 | `fonts/` | Big Shoulders Display and Instrument Sans (SIL Open Font License) |
 | `tools/build_single_file.py` | Bundles everything into one self-contained HTML file |
