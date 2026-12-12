@@ -1,11 +1,11 @@
 ---
 name: verify
-description: Build/launch/drive recipe for verifying changes to the Eurovision Voting Simulator (static web app).
+description: Build/launch/drive recipe for verifying changes to Douze Points (static Eurovision voting game).
 ---
 
-# Verifying the Eurovision Voting Simulator
+# Verifying Douze Points
 
-Static site — no build step, no dependencies. Surface is the browser.
+Static site with no dependencies. You verify it in the browser.
 
 ## Launch
 
@@ -15,29 +15,32 @@ python3 -m http.server 8765   # serve repo root
 
 ## Drive (headless Chromium via Playwright)
 
-- Install `playwright` via npm in a scratch dir; on the remote runner launch with
-  `chromium.launch({ executablePath: "/opt/pw-browsers/chromium" })` —
-  do NOT run `playwright install`.
-- Key elements: `#btnNext` (Start/Next), `#btnAuto`, `#btnReset`,
-  `#speedSelect`, `#phasePill`, `#votingCard`, `.row` (26 of them),
-  `#winnerOverlay`, `#btnAgain`.
+- Install `playwright` via npm in a scratch dir. On the remote runner, launch with
+  `chromium.launch({ executablePath: "/opt/pw-browsers/chromium" })`.
+  Do NOT run `playwright install`.
+- Clear `localStorage` first (`page.evaluate(() => localStorage.clear())` + reload).
+  The career save otherwise changes which title buttons exist.
+- Flow: title "Start a career" → `.country-btn` → campaign (`#actStudio`,
+  `#actCharm` + `#charmSelect`, `#actTour` + `#tourSelect`) → `#toFinal`
+  → show (`#btnNext`, `#btnAuto`, `#speedSelect`) → picker opens on your
+  jury's turn (`#picker`, `.pick`, `#pickAuto`, `#pickGo`) → `#winner`
+  → `#winnerGo` → results (`#resNext` starts the next season).
+- "Just watch a show" = spectate mode (no picker, no save).
 
-## Flows worth driving
+## Invariants worth checking
 
-1. Full show: click `#btnNext` until disabled (1 Start + 26×2 jury beats +
-   26 televote beats = 79 clicks); winner overlay appears ~900ms after the
-   last beat.
-2. Invariants at the end: sum of all `.row .total` must be **3016**
-   (26 voters × 58 pts × 2 phases); rows sorted descending by column
-   (sort rects by x then y).
-3. Reset mid-show → all totals back to 0, pill "Ready".
-4. Autoplay on Fast → totals accumulate without clicks.
-5. 480px viewport → rows form a single column.
+- At the end of a show, the sum of all `.row .score` = **3016**
+  (26 voters × 58 pts × 2 phases).
+- Rows are sorted descending (sort rects by x, then y).
+- Season 2 picker shows `.pick small.owed` ("Gave you N last season").
+- Reload mid-campaign → "Continue" keeps the spent moves.
+- At 400px wide the board is one column with no horizontal scroll.
 
 ## Gotchas
 
-- `#winnerOverlay` uses the `hidden` attribute; CSS must keep
-  `.winner-overlay[hidden] { display: none; }` or the fixed overlay
-  silently swallows every click on the page.
-- Rows are absolutely positioned and moved via `transform`; wait ~600ms
-  after a beat before asserting positions (CSS transition).
+- Overlays use the `hidden` attribute. CSS must keep `.overlay[hidden] { display: none; }`,
+  or a fixed overlay swallows every click.
+- Rows move via `transform` transitions (~0.75s). Wait before asserting positions.
+- The first picker card is focused on open, so a Space press picks it
+  (native button behaviour, not a bug).
+- `tools/build_single_file.py <out.html>` makes the single-file artifact build.
