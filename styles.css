@@ -804,6 +804,88 @@ select {
   .lineup-memory, .rel-cols { grid-template-columns: 1fr; }
 }
 
+/* ---------------- Bookmakers' odds ---------------- */
+
+.side-stack { display: flex; flex-direction: column; gap: 16px; }
+.odds-head, .odds-row {
+  display: grid;
+  grid-template-columns: 22px 30px minmax(0, 1fr) 54px 52px;
+  align-items: center;
+  gap: 10px;
+}
+.odds-head {
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 4px;
+}
+.odds-head span:nth-child(1) { grid-column: 1 / 4; }
+.odds-head span:nth-child(2), .odds-head span:nth-child(3) { text-align: right; }
+.odds-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.odds-row { font-size: 0.86rem; padding: 4px 0; border-radius: 3px; }
+.odds-rank {
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--dim);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.odds-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.odds-name small { color: var(--faint); margin-left: 6px; font-size: 0.72rem; }
+.odds-move { font-family: var(--display); font-weight: 700; font-size: 0.85rem; margin-left: 6px; }
+.odds-move.up { color: var(--good); }
+.odds-move.down { color: var(--bad); }
+.odds-chance { text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; font-size: 0.8rem; }
+.odds-dec {
+  text-align: right;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+.odds-row.fav .odds-dec { color: var(--jury); }
+.odds-row.is-you { background: rgba(255, 62, 154, 0.1); box-shadow: inset 2px 0 0 var(--you); }
+.odds-row.is-you .odds-name { color: var(--text); font-weight: 600; }
+
+.lineup-odds {
+  padding: 18px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.lineup-odds-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
+.lineup-odds-head h3 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 1.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.lineup-odds-head p { color: var(--dim); font-size: 0.85rem; }
+.odds-compact {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-template-rows: repeat(5, auto);
+  column-gap: 28px;
+  max-height: none;
+  overflow: visible;
+}
+@media (max-width: 700px) {
+  .odds-compact { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; }
+}
+
 /* ---------------- Hosting choices ---------------- */
 
 .host-pick, .next-host { grid-column: 1 / -1; }
@@ -879,10 +961,43 @@ select {
 }
 .semi-count small { font-size: 1.8rem; color: var(--dim); }
 
-.semi-grid {
+.semi-grid { display: flex; flex-direction: column; gap: 22px; }
+.semi-section { display: flex; flex-direction: column; gap: 10px; }
+.semi-section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.semi-section-title span { font-weight: 700; color: var(--dim); font-variant-numeric: tabular-nums; }
+.semi-through .semi-section-title { color: var(--jury); }
+.semi-waiting.is-out .semi-section-title { color: var(--faint); }
+.semi-row {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
   gap: 8px;
+}
+.semi-through {
+  padding: 14px;
+  border: 1px solid rgba(255, 194, 61, 0.35);
+  border-radius: var(--radius);
+  background: rgba(255, 194, 61, 0.04);
+}
+.semi-slot {
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(255, 194, 61, 0.3);
+  border-radius: var(--radius);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 1.4rem;
+  color: rgba(255, 194, 61, 0.3);
 }
 
 .semi-card {

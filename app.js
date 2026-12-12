@@ -1097,12 +1097,58 @@ function openSelect() {
 
 /* ---------------- campaign ---------------- */
 
+// The betting market: what the bookmakers *think* each song is worth
+// (they misjudge songs and overrate hype), turned into win chances and
+// decimal odds with a bookmaker's margin.
+const ODDS_SHARPNESS = 7.5;
+const BOOKIE_MARGIN = 1.18;
+
+function bookmakerMarket() {
+  const { quality, buzz, teleBoost } = career.current;
+  const rated = field().map((c) => ({ c, s: quality[c] + buzz[c] + teleBoost[c] * TUNING.oddsHype }));
+  const top = Math.max(...rated.map((r) => r.s));
+  const total = rated.reduce((sum, r) => sum + Math.exp(ODDS_SHARPNESS * (r.s - top)), 0);
+  return rated
+    .map((r) => {
+      const chance = Math.exp(ODDS_SHARPNESS * (r.s - top)) / total;
+      return { c: r.c, chance, dec: Math.max(1.2, 1 / (chance * BOOKIE_MARGIN)) };
+    })
+    .sort((a, b) => b.chance - a.chance);
+}
+
 function bookiesRank() {
-  const { quality, buzz } = career.current;
-  const { teleBoost } = career.current;
-  const odds = (c) => quality[c] + buzz[c] + teleBoost[c] * TUNING.oddsHype;
-  const order = field().slice().sort((a, b) => odds(b) - odds(a));
-  return order.indexOf(career.player) + 1;
+  return bookmakerMarket().findIndex((m) => m.c === career.player) + 1;
+}
+
+function formatOdds(dec) {
+  if (dec >= 100) return String(Math.min(1000, Math.round(dec / 50) * 50));
+  if (dec >= 20) return String(Math.round(dec));
+  if (dec >= 10) return (Math.round(dec * 2) / 2).toFixed(1);
+  return dec.toFixed(2);
+}
+
+const chanceText = (p) => (p >= 0.095 ? `${Math.round(p * 100)}%` : p >= 0.005 ? `${(p * 100).toFixed(1)}%` : "<0.5%");
+
+// The odds board. `limit` shows only the top of the market; rank moves
+// are measured against the market when the campaign opened.
+function renderOddsBoard(el, { limit = Infinity, showMoves = false } = {}) {
+  const market = bookmakerMarket();
+  const cur = career.current;
+  if (showMoves && !cur.oddsOpen) cur.oddsOpen = Object.fromEntries(market.map((m, i) => [m.c, i + 1]));
+  const autos = autoQualifiers();
+  const rows = market.slice(0, limit).map((m, i) => {
+    const rank = i + 1;
+    const was = showMoves && cur.oddsOpen ? cur.oddsOpen[m.c] : rank;
+    const move = was > rank ? `<span class="odds-move up">▲${was - rank}</span>` : was < rank ? `<span class="odds-move down">▼${rank - was}</span>` : "";
+    return `<li class="odds-row ${m.c === career.player ? "is-you" : ""} ${i === 0 ? "fav" : ""}">
+      <span class="odds-rank">${rank}</span>
+      ${flag(m.c)}
+      <span class="odds-name">${esc(nameOf(m.c))}${autos.includes(m.c) ? `<small>in the final</small>` : ""}${move}</span>
+      <span class="odds-chance">${chanceText(m.chance)}</span>
+      <span class="odds-dec">${formatOdds(m.dec)}</span>
+    </li>`;
+  });
+  el.innerHTML = rows.join("");
 }
 
 function openCampaign() {
@@ -1197,6 +1243,7 @@ function renderCampaign(bumped = []) {
   }).join("");
 
   renderBudgetTable();
+  renderOddsBoard($("oddsList"), { showMoves: true });
 
   const list = CODES.filter((c) => c !== p)
     .map((c) => ({ c, aff: career.aff[c][p] }))
@@ -1347,6 +1394,8 @@ function openLineup() {
          <div><p class="stat-label">Deepest grudges</p><ul class="res-list rel-list">${relationList(rel.feuds, "down") || `<li class="empty">None yet</li>`}</ul></div>`
       : `<p class="empty">Every country remembers who voted for it and who left it out. Alliances and grudges show up here once the votes start.</p>`;
 
+  renderOddsBoard($("lineupOdds"), { limit: 10 });
+
   $("lineupGo").textContent = p ? "Start the campaign" : "Go to the semi-finals";
   setStatus([seasonLabel(), youChip(), { text: "Line-up" }]);
   showScreen("lineup");
@@ -1395,26 +1444,39 @@ function renderSemi(justRevealed = null) {
   $("semiSub").textContent = sub;
   $("semiSub").className = `semi-sub ${inThisSemi && done ? (revealedSet.has(p) ? "good" : "bad") : ""}`;
 
-  // Cards: show in running order (the draw), like the broadcast's recap.
-  $("semiGrid").innerHTML = s.members
-    .map((c) => {
-      const q = revealedSet.has(c);
-      const out = done && !q;
-      const classes = ["semi-card", q ? "qualified" : "", out ? "out" : "", c === p ? "is-you" : "", c === justRevealed ? "just" : ""]
-        .filter(Boolean)
-        .join(" ");
-      const sc = s.scores[c];
-      return `<div class="${classes}">
-        ${flag(c, "flag-lg")}
-        <div class="semi-name">
-          <strong>${esc(nameOf(c))}</strong>
-          ${c === p ? `<span class="you-tag">You</span>` : ""}
-          ${s.showScores ? `<small>${placeOf[c]}${ordinal(placeOf[c])} &middot; ${sc.total} pts <span class="j">${sc.jury}</span> + <span class="t">${sc.tele}</span></small>` : ""}
-        </div>
-        <span class="semi-stamp">${q ? "Through" : out ? "Out" : ""}</span>
-      </div>`;
-    })
-    .join("");
+  // Qualifiers move up into their own row of slots, in the order their
+  // envelopes were opened; everyone else waits below in running order.
+  const card = (c) => {
+    const q = revealedSet.has(c);
+    const out = done && !q;
+    const classes = ["semi-card", q ? "qualified" : "", out ? "out" : "", c === p ? "is-you" : "", c === justRevealed ? "just" : ""]
+      .filter(Boolean)
+      .join(" ");
+    const sc = s.scores[c];
+    return `<div class="${classes}">
+      ${flag(c, "flag-lg")}
+      <div class="semi-name">
+        <strong>${esc(nameOf(c))}</strong>
+        ${c === p ? `<span class="you-tag">You</span>` : ""}
+        ${s.showScores ? `<small>${placeOf[c]}${ordinal(placeOf[c])} &middot; ${sc.total} pts <span class="j">${sc.jury}</span> + <span class="t">${sc.tele}</span></small>` : ""}
+      </div>
+      <span class="semi-stamp">${q ? "Through" : out ? "Out" : ""}</span>
+    </div>`;
+  };
+  const through = s.revealOrder.slice(0, s.revealed);
+  const slots = Array.from({ length: s.q }, (_, i) =>
+    through[i] ? card(through[i]) : `<div class="semi-slot" aria-hidden="true"><span>${i + 1}</span></div>`
+  ).join("");
+  const waiting = s.members.filter((c) => !revealedSet.has(c));
+  $("semiGrid").innerHTML = `
+    <section class="semi-section semi-through">
+      <h3 class="semi-section-title">Through to the Grand Final <span>${s.revealed} / ${s.q}</span></h3>
+      <div class="semi-row">${slots}</div>
+    </section>
+    <section class="semi-section semi-waiting ${done ? "is-out" : ""}">
+      <h3 class="semi-section-title">${done ? "Out of the contest" : "Still waiting for an envelope"} <span>${waiting.length}</span></h3>
+      <div class="semi-row">${waiting.map(card).join("")}</div>
+    </section>`;
 
   $("semiAutos").innerHTML = `<span class="stat-label">Already in the final</span>` +
     week.autos

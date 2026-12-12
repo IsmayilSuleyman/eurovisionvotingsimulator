@@ -33,7 +33,8 @@ There's no build step. Your career saves automatically in the browser.
 3. **Semi-finals.** The Big Five (France, Germany, Italy, Spain, UK) and
    the host go straight to the final. Everyone else is drawn into two
    semis, and the top 10 of each qualify. Qualifiers are revealed
-   envelope by envelope with scores hidden, like the real show. **Your
+   envelope by envelope with scores hidden, like the real show, and move
+   up into their own row of ten slots while the rest wait below. **Your
    country may not qualify.**
 4. **Grand Final.** Up to 26 finalists, and every competing country votes.
    When your jury comes up, you hand out the points yourself, even if
@@ -76,6 +77,9 @@ After each contest it shifts:
 
 ### Odds and upsets
 
+The full betting market is on the campaign screen (and the top ten on the
+line-up), with decimal odds and win chances for every competing country.
+It updates as you spend, with arrows showing how far each country has moved.
 The bookmakers' odds are deliberately a little unreliable: they misjudge
 songs and overrate PR hype. In the Grand Final every voter is also more
 random, and each act has a live performance on the night that can soar or

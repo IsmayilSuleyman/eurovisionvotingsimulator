@@ -59,6 +59,13 @@
           <div class="lineup-count"><span id="lineupCount" aria-live="polite">0</span><small>countries confirmed</small></div>
         </div>
         <div class="lineup-grid" id="lineupGrid"></div>
+        <div class="lineup-odds">
+          <div class="lineup-odds-head">
+            <h3>Bookmakers' favourites</h3>
+            <p>Early odds to win the Grand Final. They're often wrong.</p>
+          </div>
+          <ol class="odds-list odds-compact" id="lineupOdds"></ol>
+        </div>
         <div class="lineup-memory" id="lineupMemory"></div>
         <div class="lineup-foot">
           <p class="lineup-note" id="lineupNote" aria-live="polite"></p>
@@ -91,12 +98,22 @@
           </div>
         </div>
 
-        <aside class="goodwill">
+        <aside class="side-stack">
+        <div class="goodwill odds-box">
+          <div class="goodwill-head">
+            <h3>Bookmakers' odds</h3>
+            <p>To win the Grand Final. Bookies misjudge songs and overrate hype, so don't trust them blindly. Your spending moves the market.</p>
+          </div>
+          <div class="odds-head" aria-hidden="true"><span></span><span>Chance</span><span>Odds</span></div>
+          <ol class="odds-list" id="oddsList"></ol>
+        </div>
+        <div class="goodwill">
           <div class="goodwill-head">
             <h3>Goodwill towards you</h3>
             <p>Built by votes you give, fades over a few seasons.</p>
           </div>
           <ol class="goodwill-list" id="goodwillList"></ol>
+        </div>
         </aside>
       </div>
     </section>
