@@ -179,7 +179,7 @@ button, select { font: inherit; color: inherit; }
 
 /* ---------------- Screens ---------------- */
 
-.screen { display: none; padding: 24px; }
+.screen { display: none; padding: 24px; overflow-x: clip; } /* pop-in animations never cause sideways scroll */
 .screen.active { display: block; animation: screen-in 0.45s var(--ease); }
 
 @keyframes screen-in {
@@ -886,6 +886,124 @@ select {
   .odds-compact { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; }
 }
 
+/* ---------------- Clickable countries ---------------- */
+
+[data-country] { cursor: pointer; }
+.odds-row[data-country]:hover, .gw-row[data-country]:hover, .res-list li[data-country]:hover,
+.budget-table tr[data-country]:hover td, .pre-table tr[data-country]:hover td {
+  background: rgba(139, 145, 199, 0.1);
+}
+.semi-card[data-country]:hover, .tile[data-country]:hover .tile-front, .row[data-country]:hover {
+  border-color: var(--dim);
+}
+
+/* ---------------- Pre-season standings ---------------- */
+
+.preseason { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.pre-wrap {
+  max-height: none;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.pre-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.pre-table th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  text-align: left;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-weight: 600;
+  padding: 10px;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+.pre-table td { padding: 7px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.pre-table .num { text-align: right; }
+.pre-table td.rank { font-family: var(--display); font-weight: 700; color: var(--dim); }
+.pre-table td.big { font-family: var(--display); font-weight: 900; font-size: 1.15rem; }
+.pre-table td.dim { color: var(--faint); }
+.pre-table td.last { color: var(--dim); }
+.pre-table td .flag { width: 21px; height: 14px; vertical-align: -2px; margin-right: 8px; }
+.pre-table tr.is-you td { background: rgba(255, 62, 154, 0.08); }
+.pre-table tr.champ td { background: rgba(255, 194, 61, 0.08); }
+.crown.inline { display: inline-block; vertical-align: -1px; margin-left: 4px; }
+
+/* ---------------- Season shake-up ---------------- */
+
+.lineup-boosts-box {
+  padding: 18px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.res-list.boost-list { margin-top: 8px; }
+.res-list.boost-list li { grid-template-columns: 30px minmax(0, 1fr) auto; align-items: start; }
+.boost small { display: block; color: var(--dim); font-size: 0.78rem; line-height: 1.35; }
+
+/* ---------------- Country card ---------------- */
+
+.cc-sheet { width: min(860px, 100%); border-color: var(--host-a); box-shadow: 0 0 60px rgba(0, 0, 0, 0.5); }
+.cc-body { overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+.cc-head { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; }
+.cc-head h2 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 2.6rem;
+  line-height: 1;
+  text-transform: uppercase;
+  margin: 2px 0 6px;
+}
+.cc-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.cc-tags span {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border: 1px solid var(--rule-2);
+  border-radius: 3px;
+  color: var(--dim);
+}
+.cc-close { align-self: start; }
+.cc-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.cc-tile { padding: 10px 12px; background: var(--ink-2); border: 1px solid var(--rule); border-radius: var(--radius); }
+.cc-tile .stat-value small { font-size: 0.55em; color: var(--dim); }
+.cc-section { display: flex; flex-direction: column; gap: 8px; }
+.cc-timeline { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.cc-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 52px;
+  padding: 5px 6px 4px;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--radius);
+  background: var(--ink-2);
+}
+.cc-chip small { font-size: 0.68rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+.cc-chip span { font-family: var(--display); font-weight: 900; font-size: 1.2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cc-chip.win { border-color: var(--jury); background: rgba(255, 194, 61, 0.15); }
+.cc-chip.win span { color: var(--jury); }
+.cc-chip.top span { color: var(--good); }
+.cc-chip.dnq span { color: var(--bad); }
+.cc-chip.absent { opacity: 0.4; border-style: dashed; }
+.cc-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.cc-cols .res-list { margin-top: 6px; }
+.cc-now p { font-size: 0.9rem; }
+.cc-now .empty { color: var(--dim); font-style: italic; }
+.cc-boost.up { color: var(--good); }
+.cc-boost.down { color: var(--bad); }
+
+@media (max-width: 700px) {
+  .cc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cc-cols { grid-template-columns: 1fr; }
+  .cc-head { grid-template-columns: 1fr; }
+  .cc-head .flag-xl { width: 90px; height: 60px; }
+}
+
 /* ---------------- Hosting choices ---------------- */
 
 .host-pick, .next-host { grid-column: 1 / -1; }
@@ -978,7 +1096,7 @@ select {
 .semi-waiting.is-out .semi-section-title { color: var(--faint); }
 .semi-row {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(232px, 100%), 1fr));
   gap: 8px;
 }
 .semi-through {
@@ -1013,7 +1131,8 @@ select {
   transition: opacity 0.5s, border-color 0.3s, background 0.3s;
 }
 .semi-name { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.semi-name strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.semi-name strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; max-width: 100%; }
+.semi-card { min-width: 0; }
 .semi-name small { flex-basis: 100%; color: var(--dim); font-size: 0.76rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .semi-name small .j { color: var(--jury); }
 .semi-name small .t { color: var(--tele); }

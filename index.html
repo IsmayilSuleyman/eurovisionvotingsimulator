@@ -45,6 +45,22 @@
       <div class="country-grid" id="countryGrid"></div>
     </section>
 
+    <!-- ============ Pre-season standings ============ -->
+    <section class="screen" id="screen-preseason">
+      <div class="preseason">
+        <div class="screen-head">
+          <p class="eyebrow" id="preEyebrow"></p>
+          <h2 id="preTitle">The story so far</h2>
+          <p id="preSub"></p>
+        </div>
+        <div class="table-wrap pre-wrap"><table class="pre-table" id="preTable"></table></div>
+        <div class="lineup-foot">
+          <p class="lineup-note">Next: broadcasters announce who's taking part.</p>
+          <button class="btn btn-primary" id="preGo" type="button">Who's coming?</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ Line-up announcements ============ -->
     <section class="screen" id="screen-lineup">
       <div class="lineup">
@@ -59,6 +75,13 @@
           <div class="lineup-count"><span id="lineupCount" aria-live="polite">0</span><small>countries confirmed</small></div>
         </div>
         <div class="lineup-grid" id="lineupGrid"></div>
+        <div class="lineup-boosts-box">
+          <div class="lineup-odds-head">
+            <h3>Season shake-up</h3>
+            <p>Random breaks and bad luck this year. Already priced into the odds.</p>
+          </div>
+          <div class="rel-cols" id="lineupBoosts"></div>
+        </div>
         <div class="lineup-odds">
           <div class="lineup-odds-head">
             <h3>Bookmakers' favourites</h3>
@@ -205,6 +228,13 @@
       <p class="winner-points"><span id="winnerPoints"></span> points</p>
       <p class="winner-you" id="winnerYou"></p>
       <button class="btn btn-primary" id="winnerGo" type="button">See the season results</button>
+    </div>
+  </div>
+
+  <!-- ============ Country card ============ -->
+  <div class="overlay" id="countryCard" hidden>
+    <div class="sheet cc-sheet" role="dialog" aria-modal="true" aria-labelledby="ccName">
+      <div class="cc-body" id="ccBody"></div>
     </div>
   </div>
 

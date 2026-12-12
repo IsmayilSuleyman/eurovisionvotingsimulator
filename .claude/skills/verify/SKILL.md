@@ -20,7 +20,8 @@ python3 -m http.server 8765   # serve repo root
   Do NOT run `playwright install`.
 - Clear `localStorage` first (`page.evaluate(() => localStorage.clear())` + reload).
   The career save otherwise changes which title buttons exist.
-- Flow: title "Start a career" → `.country-btn` → line-up announcements
+- Flow: title "Start a career" → `.country-btn` → pre-season standings (`#preTable`, `#preGo`)
+  → line-up announcements (`#lineupBoosts` shake-up)
   (`#screen-lineup`, `.tile`, `#lineupCount`, `#lineupGo`; tiles flip over ~3s)
   → campaign (`#actionList [data-action]` buy buttons, `#sel-charm`, `#sel-tour`,
   `#budgetTable`) → `#toFinal` → semi 1 & 2 (`#semiNext`, `#semiAll`, `#semiScores`,
@@ -42,6 +43,9 @@ python3 -m http.server 8765   # serve repo root
 - At 400px wide the board is one column with no horizontal scroll.
 
 ## Gotchas
+
+- Anything with `data-country` opens the stats card (`#countryCard`, `#ccClose`, Esc).
+  The card covers the page, so close it before clicking other controls.
 
 - Overlays use the `hidden` attribute. CSS must keep `.overlay[hidden] { display: none; }`,
   or a fixed overlay swallows every click.

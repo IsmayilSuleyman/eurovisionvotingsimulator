@@ -17,29 +17,37 @@ There's no build step. Your career saves automatically in the browser.
 
 ## A season
 
-1. **Who's coming?** Broadcasters announce one by one whether they'll
+1. **Pre-season standings.** An all-time table of every country: wins,
+   top fives, finals reached, average place, points and last year's result.
+   Click any country, here or anywhere in the game, for its stats card: record,
+   results by year, all-time supporters, friends and grudges, and this
+   season's odds, budget and government backing.
+2. **Who's coming?** Broadcasters announce one by one whether they'll
    compete. Each country's chance of entering comes from how many of the
    14 contests held from 2011 to 2025 it entered (2020 was cancelled).
    Luxembourg, back since 2024, rarely appears, while Sweden always does.
    Long-absent countries (Andorra, Monaco, Morocco) get a small chance of a
    surprise return. Russia and Belarus are excluded, as the EBU barred them.
+   Each season also shakes things up at random: 2–4 competing countries get
+   a boost (a viral hit, a star signing) and 2–4 a setback (the artist pulls
+   out, a plagiarism row), which changes song strength and the odds.
    Weak government backing makes a withdrawal more likely. The host and
    your own country always compete, so picking an excluded country plays
    out as alternate history.
-2. **Campaign.** Spend your delegation's budget on studio sessions,
+3. **Campaign.** Spend your delegation's budget on studio sessions,
    staging (which can flop), PR & social media (televote hype), the
    pre-party circuit, charm offensives and promo tours. Rival delegations
    spend their own budgets too, and the table shows what they bought.
-3. **Semi-finals.** The Big Five (France, Germany, Italy, Spain, UK) and
+4. **Semi-finals.** The Big Five (France, Germany, Italy, Spain, UK) and
    the host go straight to the final. Everyone else is drawn into two
    semis, and the top 10 of each qualify. Qualifiers are revealed
    envelope by envelope with scores hidden, like the real show, and move
    up into their own row of ten slots while the rest wait below. **Your
    country may not qualify.**
-4. **Grand Final.** Up to 26 finalists, and every competing country votes.
+5. **Grand Final.** Up to 26 finalists, and every competing country votes.
    When your jury comes up, you hand out the points yourself, even if
    you didn't qualify.
-5. **Results.** Placing, supporters, goodwill shifts, next year's funding,
+6. **Results.** Placing, supporters, goodwill shifts, next year's funding,
    and the alliances and grudges forming across Europe. If you won, you
    choose next year's host city, slogan and stage look.
 

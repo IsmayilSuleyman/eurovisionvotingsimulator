@@ -208,6 +208,36 @@ const STAGE_LOOKS = [
   { name: "Golden hour", colors: ["#FFC23D", "#FFE6A0"] },
 ];
 
+// Each season a few random entries catch a break, and a few hit trouble.
+const BOOST_UP = [
+  "A viral TikTok hit before the season has even started",
+  "Signed a chart-topping star",
+  "A record national final audience",
+  "A celebrated songwriting team joined the entry",
+  "A breakthrough music video",
+  "Fan polls put them top",
+];
+const BOOST_DOWN = [
+  "The chosen artist pulled out",
+  "A plagiarism row over the song",
+  "The lead singer is fighting a throat infection",
+  "A messy national final controversy",
+  "Staging plans leaked and fell flat",
+  "The broadcaster cut rehearsal time",
+];
+
+function rollBoosts(participants) {
+  const pool = shuffle(participants);
+  const ups = 2 + Math.floor(Math.random() * 3); // 2–4 each way
+  const downs = 2 + Math.floor(Math.random() * 3);
+  const upReasons = shuffle(BOOST_UP);
+  const downReasons = shuffle(BOOST_DOWN);
+  return [
+    ...pool.slice(0, ups).map((c, i) => ({ c, dir: 1, amount: 0.12 + Math.random() * 0.16, reason: upReasons[i % upReasons.length] })),
+    ...pool.slice(ups, ups + downs).map((c, i) => ({ c, dir: -1, amount: 0.12 + Math.random() * 0.16, reason: downReasons[i % downReasons.length] })),
+  ];
+}
+
 const FIRST_YEAR = 2026; // Season 1 = Vienna 2026, after Austria's 2025 win
 
 /* ---------------- delegation money ---------------- */
@@ -620,6 +650,16 @@ function relationList(list, cls) {
     .join("");
 }
 
+// All-time points each country has received, by giver.
+function recordReceived(juryVotes, teleVotes) {
+  for (const votes of [juryVotes, teleVotes])
+    for (const [v, awards] of Object.entries(votes))
+      for (const a of awards) {
+        const r = (career.received[a.code] = career.received[a.code] || {});
+        r[v] = (r[v] || 0) + a.points;
+      }
+}
+
 function mergeGave(a, b) {
   const out = { ...a };
   for (const [k, v] of Object.entries(b)) out[k] = (out[k] || 0) + v;
@@ -653,6 +693,10 @@ function loadCareer() {
       c.govNote[v] = c.govNote[v] || DELEGATIONS[v].why;
       c.dnqStreak[v] = c.dnqStreak[v] || 0;
     }
+    c.records = c.records || {};
+    c.received = c.received || {};
+    c.hosted = c.hosted || {};
+    if (c.current && !c.current.boosts) c.current.boosts = [];
     // A season begun before the newcomers existed restarts cleanly.
     if (c.current && !CODES.every((k) => k in c.current.quality)) c.current = null;
     return c;
@@ -692,6 +736,9 @@ function newCareer(player) {
     govNote: Object.fromEntries(CODES.map((c) => [c, DELEGATIONS[c].why])),
     outcomes: {}, // code -> { kind, place } from last season
     dnqStreak: Object.fromEntries(CODES.map((c) => [c, 0])),
+    records: {}, // code -> [{ season, year, kind, place, points, semi, semiPlace }]
+    received: {}, // code -> { giver: all-time points received }
+    hosted: {}, // code -> contests hosted in this career
     current: null,
   };
 }
@@ -863,6 +910,7 @@ function startSeason() {
   career.style = career.nextStyle || pickStyle(career.host, FIRST_YEAR + career.season - 1);
   career.nextStyle = null;
   career.usedSlogans[career.style.host] = [...(career.usedSlogans[career.style.host] || []), career.style.slogan];
+  career.hosted[career.style.host] = (career.hosted[career.style.host] || 0) + 1;
   applyTheme(career.style);
 
   // Who enters this year, based on how often each country took part recently.
@@ -914,6 +962,9 @@ function startSeason() {
     cur.buys[c] = {};
     cur.teleBoost[c] = 0;
   }
+  // Random momentum shifts, before anyone spends a cent.
+  cur.boosts = rollBoosts(participants);
+  for (const b of cur.boosts) cur.quality[b.c] = Math.max(0.05, cur.quality[b.c] + b.dir * b.amount);
   // Rival delegations spend first; you plan your campaign knowing the odds.
   for (const c of participants) if (c !== career.player) aiSpend(c);
   week = null;
@@ -1005,6 +1056,7 @@ function startWeek() {
   // Semi votes are remembered too, at half strength.
   for (const s of week.semis) {
     const gave = rememberAwards(s.juryVotes, s.teleVotes, TUNING.semiWeight, career.player, s.members);
+    recordReceived(s.juryVotes, s.teleVotes);
     week.gave = mergeGave(week.gave, gave);
   }
 }
@@ -1019,6 +1071,7 @@ function showScreen(name) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === `screen-${name}`));
   window.scrollTo(0, 0);
   if (name !== "show") stopAuto();
+  stopConfetti(); // celebrations belong to the screen they started on
   if (name === "show") requestAnimationFrame(() => layoutBoard(true));
 }
 
@@ -1047,7 +1100,7 @@ function renderTitle() {
     btn.addEventListener("click", () => {
       career = saved;
       if (needsNewSeason) startSeason();
-      if (needsNewSeason) openLineup(); else openCampaign();
+      if (needsNewSeason) openPreseason(); else openCampaign();
     });
     actions.appendChild(btn);
   }
@@ -1087,7 +1140,7 @@ function openSelect() {
       clearSave();
       newCareer(c.code);
       startSeason();
-      openLineup();
+      openPreseason();
     });
     grid.appendChild(btn);
   }
@@ -1140,7 +1193,7 @@ function renderOddsBoard(el, { limit = Infinity, showMoves = false } = {}) {
     const rank = i + 1;
     const was = showMoves && cur.oddsOpen ? cur.oddsOpen[m.c] : rank;
     const move = was > rank ? `<span class="odds-move up">▲${was - rank}</span>` : was < rank ? `<span class="odds-move down">▼${rank - was}</span>` : "";
-    return `<li class="odds-row ${m.c === career.player ? "is-you" : ""} ${i === 0 ? "fav" : ""}">
+    return `<li class="odds-row ${m.c === career.player ? "is-you" : ""} ${i === 0 ? "fav" : ""}" data-country="${m.c}" tabindex="0">
       <span class="odds-rank">${rank}</span>
       ${flag(m.c)}
       <span class="odds-name">${esc(nameOf(m.c))}${autos.includes(m.c) ? `<small>in the final</small>` : ""}${move}</span>
@@ -1262,7 +1315,7 @@ function renderCampaign(bumped = []) {
       const tags = [isNeighbour(p, c) ? "neighbour" : "", areRivals(p, c) ? "rival" : "", field().includes(c) ? "" : "not competing"]
         .filter(Boolean)
         .join(", ");
-      return `<li class="gw-row ${bumped.includes(c) ? "bumped" : ""} ${field().includes(c) ? "" : "absent"}">
+      return `<li class="gw-row ${bumped.includes(c) ? "bumped" : ""} ${field().includes(c) ? "" : "absent"}" data-country="${c}" tabindex="0">
         ${flag(c)}
         <span class="gw-name">${esc(nameOf(c))}${tags ? `<small>${tags}</small>` : ""}</span>
         <span class="gw-bar"><span class="${aff >= 0 ? "pos" : "neg"}" style="left:${l}%;width:${width}%"></span></span>
@@ -1292,7 +1345,7 @@ function renderBudgetTable() {
     <tbody>${rows
       .map((c) => {
         const buys = Object.entries(cur.buys[c]).map(([id, n]) => `${short[id]}${n > 1 ? ` ×${n}` : ""}`).join(", ");
-        return `<tr class="${c === p ? "is-you" : ""}" title="${esc(career.govNote[c])}">
+        return `<tr class="${c === p ? "is-you" : ""}" title="${esc(career.govNote[c])}" data-country="${c}" tabindex="0">
           <td>${flag(c)}${esc(nameOf(c))}</td>
           <td class="num">${money(cur.budget[c])}</td>
           <td>${govLabel(career.gov[c])} ${trendArrow(career.govTrend[c])}</td>
@@ -1321,12 +1374,213 @@ $("toFinal").addEventListener("click", () => {
   openSemi(0);
 });
 
+/* ---------------- country stats ---------------- */
+
+const strengthPts = (q) => Math.round((q / 1.26) * 100); // song-strength points
+
+function countryStats(c) {
+  const recs = career.records[c] || [];
+  const entered = recs.filter((r) => r.kind !== "absent");
+  const finals = entered.filter((r) => r.place);
+  const viaSemi = entered.filter((r) => r.semi);
+  const places = finals.map((r) => r.place);
+  const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+  return {
+    recs,
+    entered: entered.length,
+    finals: finals.length,
+    wins: places.filter((x) => x === 1).length,
+    top5: places.filter((x) => x <= 5).length,
+    best: places.length ? Math.min(...places) : null,
+    avgPlace: avg(places),
+    avgPoints: avg(finals.map((r) => r.points)),
+    totalPoints: finals.reduce((a, r) => a + r.points, 0),
+    qualRate: viaSemi.length ? viaSemi.filter((r) => r.place).length / viaSemi.length : null,
+    last: recs.at(-1) || null,
+  };
+}
+
+function resultLabel(r) {
+  if (!r) return "–";
+  if (r.kind === "absent") return "Didn't enter";
+  if (!r.place) return `Out in SF${r.semi}`;
+  return `${r.place}${ordinal(r.place)}`;
+}
+
+/* ---------------- pre-season standings ---------------- */
+
+function openPreseason() {
+  const p = career.player;
+  const year = career.style.year;
+  const rows = CODES.map((c) => ({ c, st: countryStats(c) })).sort(
+    (a, b) =>
+      b.st.wins - a.st.wins ||
+      b.st.top5 - a.st.top5 ||
+      (a.st.avgPlace ?? 99) - (b.st.avgPlace ?? 99) ||
+      b.st.finals - a.st.finals ||
+      PARTICIPATION[b.c] - PARTICIPATION[a.c] ||
+      nameOf(a.c).localeCompare(nameOf(b.c))
+  );
+  const played = career.season - 1;
+  const lastWinner = CODES.find((c) => career.records[c]?.at(-1)?.place === 1);
+
+  $("preEyebrow").textContent = `Before Eurovision ${year}`;
+  $("preTitle").textContent = played ? "The story so far" : "Season one";
+  $("preSub").textContent = played
+    ? `All-time standings after ${played} ${played === 1 ? "contest" : "contests"}. ${lastWinner ? `Reigning champions: ${nameOf(lastWinner)}.` : ""} Click any country for its full record.`
+    : "No contests played yet: the table fills in as the seasons go by. Real entries from 2011–2025 are shown for reference. Click any country for its details.";
+
+  $("preTable").innerHTML = `
+    <thead><tr>
+      <th>#</th><th>Country</th><th class="num">Wins</th><th class="num">Top 5</th>
+      <th class="num">Finals</th><th class="num">Avg place</th><th class="num">Points</th>
+      <th>Last year</th><th class="num">Entries 2011–25</th>
+    </tr></thead>
+    <tbody>${rows
+      .map(({ c, st }, i) => `<tr class="${c === p ? "is-you" : ""} ${c === lastWinner ? "champ" : ""}" data-country="${c}" tabindex="0">
+        <td class="num rank">${i + 1}</td>
+        <td>${flag(c)}${esc(nameOf(c))}${c === lastWinner ? ` ${CROWN_SVG.replace('class="crown"', 'class="crown inline"')}` : ""}</td>
+        <td class="num big">${st.wins}</td>
+        <td class="num">${st.top5}</td>
+        <td class="num">${st.finals}/${st.entered}</td>
+        <td class="num">${st.avgPlace ? st.avgPlace.toFixed(1) : "–"}</td>
+        <td class="num">${st.totalPoints}</td>
+        <td class="last">${resultLabel(st.last)}</td>
+        <td class="num dim">${EXCLUDED.includes(c) ? "Excluded" : `${PARTICIPATION[c]}/14`}</td>
+      </tr>`)
+      .join("")}</tbody>`;
+  setStatus([seasonLabel(), youChip(), { text: "Standings" }]);
+  showScreen("preseason");
+}
+
+$("preGo").addEventListener("click", openLineup);
+
+/* ---------------- seasonal boosts ---------------- */
+
+function renderBoosts(el) {
+  const boosts = career.current.boosts || [];
+  const item = (b) => `<li class="boost ${b.dir > 0 ? "up" : "down"}" data-country="${b.c}" tabindex="0">
+      ${flag(b.c)}
+      <span><strong>${esc(nameOf(b.c))}</strong><small>${esc(b.reason)}</small></span>
+      <span class="val ${b.dir > 0 ? "up" : "down"}">${b.dir > 0 ? "+" : "−"}${strengthPts(b.amount)}</span>
+    </li>`;
+  el.innerHTML = `
+    <div><p class="stat-label">Boosts</p><ul class="res-list boost-list">${boosts.filter((b) => b.dir > 0).map(item).join("")}</ul></div>
+    <div><p class="stat-label">Setbacks</p><ul class="res-list boost-list">${boosts.filter((b) => b.dir < 0).map(item).join("")}</ul></div>`;
+}
+
+/* ---------------- country card ---------------- */
+
+function openCountryCard(c) {
+  const st = countryStats(c);
+  const cur = career.current;
+  const competing = cur && cur.participants.includes(c);
+  const market = competing ? bookmakerMarket() : [];
+  const mi = market.findIndex((m) => m.c === c);
+  const boost = (cur?.boosts || []).find((b) => b.c === c);
+  const others = CODES.filter((o) => o !== c);
+  const fans = others.slice().sort((a, b) => career.aff[b][c] - career.aff[a][c]).slice(0, 3);
+  const cold = others
+    .filter((o) => career.aff[o][c] < baseAff(o, c) - 0.05)
+    .sort((a, b) => career.aff[a][c] - baseAff(a, c) - (career.aff[b][c] - baseAff(b, c)))
+    .slice(0, 3);
+  const supporters = Object.entries(career.received[c] || {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const tags = [
+    isBigFive(c) ? "Big Five" : "",
+    c === career.host ? "This year's host" : "",
+    EXCLUDED.includes(c) ? "Excluded by the EBU" : "",
+    c === career.player ? "Your country" : "",
+  ].filter(Boolean);
+  const tile = (label, value) => `<div class="cc-tile"><div class="stat-label">${label}</div><div class="stat-value">${value}</div></div>`;
+  const chip = (r) => {
+    const cls = r.kind === "absent" ? "absent" : !r.place ? "dnq" : r.place === 1 ? "win" : r.place <= 5 ? "top" : "";
+    return `<li class="cc-chip ${cls}"><small>${r.year}</small><span>${r.kind === "absent" ? "–" : !r.place ? "SF" : r.place}</span></li>`;
+  };
+  const mini = (list, valFn) =>
+    list.length
+      ? `<ul class="res-list">${list.map((o) => `<li data-country="${o}" tabindex="0">${flag(o)}<span>${esc(nameOf(o))}</span><span class="val">${valFn(o)}</span></li>`).join("")}</ul>`
+      : `<p class="empty">None yet</p>`;
+
+  $("ccBody").innerHTML = `
+    <div class="cc-head">
+      ${flag(c, "flag-xl")}
+      <div>
+        <p class="eyebrow">${REGIONS[byCode[c].region]}</p>
+        <h2 id="ccName">${esc(nameOf(c))}</h2>
+        <p class="cc-tags">${tags.map((t) => `<span>${t}</span>`).join("")}</p>
+      </div>
+      <button class="btn btn-ghost cc-close" type="button" id="ccClose">Close</button>
+    </div>
+
+    <div class="cc-tiles">
+      ${tile("Contests entered", `${st.entered}<small>/${career.records[c]?.length || 0}</small>`)}
+      ${tile("Finals reached", st.finals)}
+      ${tile("Qualifying rate", st.qualRate === null ? "–" : `${Math.round(st.qualRate * 100)}%`)}
+      ${tile("Wins", st.wins)}
+      ${tile("Best finish", st.best ? `${st.best}<small>${ordinal(st.best)}</small>` : "–")}
+      ${tile("Average place", st.avgPlace ? st.avgPlace.toFixed(1) : "–")}
+      ${tile("Average points", st.avgPoints ? Math.round(st.avgPoints) : "–")}
+      ${tile("Hosted", career.hosted[c] || 0)}
+    </div>
+
+    <div class="cc-section">
+      <p class="stat-label">Results by year</p>
+      ${st.recs.length ? `<ol class="cc-timeline">${st.recs.slice(-14).map(chip).join("")}</ol>` : `<p class="empty">No contests played yet. Real entries 2011–2025: ${EXCLUDED.includes(c) ? "excluded since" : `${PARTICIPATION[c]} of 14`}.</p>`}
+    </div>
+
+    <div class="cc-cols">
+      <div><p class="stat-label">Biggest supporters, all time</p>${supporters.length ? `<ul class="res-list">${supporters.map(([o, pts]) => `<li data-country="${o}" tabindex="0">${flag(o)}<span>${esc(nameOf(o))}</span><span class="val">${pts}</span></li>`).join("")}</ul>` : `<p class="empty">None yet</p>`}</div>
+      <div><p class="stat-label">Warmest towards them now</p>${mini(fans, (o) => `${goodwill(career.aff[o][c]) > 0 ? "+" : ""}${goodwill(career.aff[o][c])}`)}</div>
+      <div><p class="stat-label">Holding a grudge</p>${mini(cold, (o) => `${goodwill(career.aff[o][c] - baseAff(o, c))}`)}</div>
+    </div>
+
+    <div class="cc-section cc-now">
+      <p class="stat-label">This season &middot; ${career.style.year}</p>
+      ${
+        competing
+          ? `<p><strong>Competing.</strong> Bookmakers: ${mi + 1}${ordinal(mi + 1)} favourite at ${formatOdds(market[mi].dec)} (${chanceText(market[mi].chance)}).
+             Budget ${money(cur.budget[c])}, government backing ${govLabel(career.gov[c]).toLowerCase()}.</p>`
+          : `<p><strong>Not competing this year.</strong> Government backing ${govLabel(career.gov[c]).toLowerCase()}.</p>`
+      }
+      <p class="empty">${esc(career.govNote[c])}</p>
+      ${boost ? `<p class="cc-boost ${boost.dir > 0 ? "up" : "down"}">${boost.dir > 0 ? "Boost" : "Setback"}: ${esc(boost.reason)} (${boost.dir > 0 ? "+" : "−"}${strengthPts(boost.amount)} song strength)</p>` : ""}
+    </div>`;
+  $("countryCard").hidden = false;
+  $("ccClose").addEventListener("click", closeCountryCard);
+  $("ccClose").focus();
+}
+
+function closeCountryCard() {
+  $("countryCard").hidden = true;
+}
+
+$("countryCard").addEventListener("click", (e) => {
+  if (e.target === $("countryCard")) closeCountryCard();
+});
+
+// Any country mention with data-country opens its card (not inside the vote picker).
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-country]");
+  if (!el || el.closest("#picker")) return;
+  if (el.closest("#countryCard") && el.closest("#ccBody") === null) return;
+  openCountryCard(el.dataset.country);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("countryCard").hidden) return closeCountryCard();
+  const el = e.target.closest && e.target.closest("[data-country]");
+  if (el && (e.key === "Enter" || e.key === " ")) {
+    e.preventDefault();
+    e.stopPropagation();
+    openCountryCard(el.dataset.country);
+  }
+}, true);
+
 /* ---------------- spectate ---------------- */
 
 function startSpectate() {
   newCareer(null);
   startSeason();
-  openLineup();
+  openPreseason();
 }
 
 /* ---------------- participation announcements ---------------- */
@@ -1354,7 +1608,7 @@ function openLineup() {
   const label = { confirmed: "Confirmed", returns: "Returns", withdraws: "Withdraws", absent: "Not taking part", excluded: "Excluded" };
   $("lineupGrid").innerHTML = order
     .map(
-      (a, i) => `<div class="tile ${a.status} ${a.code === p ? "is-you" : ""}" style="--d:${i * stepMs}ms">
+      (a, i) => `<div class="tile ${a.status} ${a.code === p ? "is-you" : ""}" style="--d:${i * stepMs}ms" data-country="${a.code}" tabindex="0">
         <div class="tile-inner">
           <div class="tile-face tile-back" aria-hidden="true">?</div>
           <div class="tile-face tile-front">
@@ -1395,6 +1649,7 @@ function openLineup() {
       : `<p class="empty">Every country remembers who voted for it and who left it out. Alliances and grudges show up here once the votes start.</p>`;
 
   renderOddsBoard($("lineupOdds"), { limit: 10 });
+  renderBoosts($("lineupBoosts"));
 
   $("lineupGo").textContent = p ? "Start the campaign" : "Go to the semi-finals";
   setStatus([seasonLabel(), youChip(), { text: "Line-up" }]);
@@ -1453,7 +1708,7 @@ function renderSemi(justRevealed = null) {
       .filter(Boolean)
       .join(" ");
     const sc = s.scores[c];
-    return `<div class="${classes}">
+    return `<div class="${classes}" data-country="${c}" tabindex="0">
       ${flag(c, "flag-lg")}
       <div class="semi-name">
         <strong>${esc(nameOf(c))}</strong>
@@ -1538,6 +1793,8 @@ function buildBoard(codes) {
   for (const c of codes) {
     const row = document.createElement("div");
     row.className = "row" + (c === career.player ? " is-you" : "");
+    row.dataset.country = c;
+    row.tabIndex = 0;
     row.innerHTML = `
       <span class="rank"><span class="rank-num"></span>${CROWN_SVG}</span>
       ${flag(c)}
@@ -1949,6 +2206,7 @@ function finishShow() {
 function rememberFinal() {
   const p = career.player;
   const gaveFinal = rememberAwards(show.juryVotes, show.teleVotes, 1, p, show.finalists);
+  recordReceived(show.juryVotes, show.teleVotes);
   const gaveYou = mergeGave(week.gave, gaveFinal);
   const final = standings();
   const winner = final[0];
@@ -1993,6 +2251,19 @@ function rememberFinal() {
     }
   }
   career.outcomes = outcomes;
+  for (const c of CODES) {
+    const semi = week.semis.find((x) => x.members.includes(c));
+    const o = outcomes[c];
+    (career.records[c] = career.records[c] || []).push({
+      season: career.season,
+      year: career.style.year,
+      kind: o.kind,
+      place: o.place || null,
+      points: o.place ? show.scores[c].total : null,
+      semi: semi ? semi.index + 1 : null,
+      semiPlace: semi ? semi.ranking.indexOf(c) + 1 : null,
+    });
+  }
   const govBefore = { ...career.gov };
   reviewFunding(outcomes);
   show.govBefore = govBefore;
@@ -2157,7 +2428,7 @@ $("winnerGo").addEventListener("click", () => {
   if (career.player) openResults();
   else {
     startSeason();
-    openLineup();
+    openPreseason();
   }
 });
 
@@ -2224,7 +2495,7 @@ function fundingMovers(dir) {
     .slice(0, 3);
   if (!list.length) return `<li class="empty">No big changes</li>`;
   return list
-    .map((c) => `<li class="fund-item">${flag(c)}<span><strong>${esc(nameOf(c))}</strong><small>${esc(career.govNote[c])}</small></span>${trendArrow(career.govTrend[c])}</li>`)
+    .map((c) => `<li class="fund-item" data-country="${c}" tabindex="0">${flag(c)}<span><strong>${esc(nameOf(c))}</strong><small>${esc(career.govNote[c])}</small></span>${trendArrow(career.govTrend[c])}</li>`)
     .join("");
 }
 
@@ -2292,7 +2563,7 @@ function openResults() {
       ${
         gave.length
           ? `<ul class="res-list">${gave
-              .map(([c, pts]) => `<li>${flag(c)}<span>${esc(nameOf(c))}</span><span class="val">${pts}</span></li>`)
+              .map(([c, pts]) => `<li data-country="${c}" tabindex="0">${flag(c)}<span>${esc(nameOf(c))}</span><span class="val">${pts}</span></li>`)
               .join("")}</ul>
              <p class="empty" style="margin-top:10px">Semi-final and final points combined.</p>`
           : `<p class="empty">Nobody gave you points this time. A promo tour next season could help.</p>`
@@ -2306,7 +2577,7 @@ function openResults() {
           ? `<ul class="res-list">${warmer
               .map(
                 ({ c, d }) =>
-                  `<li>${flag(c)}<span>${esc(nameOf(c))}</span><span class="val ${d >= 0 ? "up" : "down"}">${d >= 0 ? "+" : "−"}${Math.abs(goodwill(d))}</span></li>`
+                  `<li data-country="${c}" tabindex="0">${flag(c)}<span>${esc(nameOf(c))}</span><span class="val ${d >= 0 ? "up" : "down"}">${d >= 0 ? "+" : "−"}${Math.abs(goodwill(d))}</span></li>`
               )
               .join("")}</ul>
              <p class="empty" style="margin-top:10px">${
@@ -2379,7 +2650,7 @@ function openResults() {
 
   $("resNext").addEventListener("click", () => {
     startSeason();
-    openLineup();
+    openPreseason();
   });
   $("resQuit").addEventListener("click", renderTitle);
   if (won) renderHostPick();
@@ -2442,6 +2713,7 @@ function renderHostPick() {
 
 $("homeBtn").addEventListener("click", () => {
   clearLineupTimers();
+  closeCountryCard();
   flush();
   stopAuto();
   $("picker").hidden = true;
@@ -2453,7 +2725,7 @@ $("homeBtn").addEventListener("click", () => {
 
 document.addEventListener("keydown", (e) => {
   if (!$("screen-show").classList.contains("active")) return;
-  if (!$("picker").hidden || !$("winner").hidden) return;
+  if (!$("picker").hidden || !$("winner").hidden || !$("countryCard").hidden) return;
   // A focused button already activates on Space; don't double-step.
   if (["SELECT", "INPUT", "TEXTAREA", "BUTTON"].includes(e.target.tagName)) return;
   if (e.code === "Space") {
