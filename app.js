@@ -113,6 +113,10 @@ const TUNING = {
   neighbourSnub: 0.2, // ...more when that country is a neighbour
   affMin: -1,
   affMax: 2.5,
+  oddsNoise: 0.42, // spread of the bookmakers' random misjudgement of each song
+  oddsHype: 0.9, // how much bookmakers overrate PR hype (it's worth ~0.6 in real votes)
+  finalNoise: 1.5, // extra per-voter randomness in the Grand Final
+  nightForm: 0.26, // spread of each finalist's live performance on the night
   charmGain: 0.55,
   tourGain: 0.25,
 };
@@ -883,7 +887,7 @@ function startSeason() {
   const buzz = {};
   for (const c of CODES) {
     quality[c] = Math.pow(Math.random(), 1.3) + 0.15;
-    buzz[c] = (Math.random() - 0.5) * 0.3; // bookmakers' noise
+    buzz[c] = (Math.random() - 0.5) * TUNING.oddsNoise; // bookmakers' misjudgement
   }
 
   const startAff = {};
@@ -923,16 +927,20 @@ const routeOf = (c) =>
 
 /* ---------------- vote generation ---------------- */
 
-function rankedFor(voter, mode, pool) {
+// How `voter` ranks the songs in `pool`. In the final, `noise` scales up
+// each voter's randomness and `form` is each act's live performance on
+// the night, which every voter sees (so it can genuinely upset the odds).
+function rankedFor(voter, mode, pool, { noise = 1, form = null } = {}) {
   const { quality, teleBoost } = career.current;
   const tele = mode === "tele";
   return pool
     .filter((t) => t !== voter && !areRivals(voter, t))
     .map((t) => {
       const aff = career.aff[voter][t];
+      const night = form ? form[t] : 0;
       const score = tele
-        ? quality[t] * (0.5 + Math.random()) + 0.5 * aff + teleBoost[t] + Math.random() * 0.4
-        : quality[t] * (0.7 + Math.random() * 0.6) + 0.28 * aff + Math.random() * 0.22;
+        ? quality[t] * (0.5 + Math.random()) + 0.5 * aff + teleBoost[t] + night * 1.2 + Math.random() * 0.4 * noise
+        : quality[t] * (0.7 + Math.random() * 0.6) + 0.28 * aff + night + Math.random() * 0.22 * noise;
       return { code: t, score };
     })
     .sort((a, b) => b.score - a.score);
@@ -1092,7 +1100,7 @@ function openSelect() {
 function bookiesRank() {
   const { quality, buzz } = career.current;
   const { teleBoost } = career.current;
-  const odds = (c) => quality[c] + buzz[c] + teleBoost[c] * 0.6;
+  const odds = (c) => quality[c] + buzz[c] + teleBoost[c] * TUNING.oddsHype;
   const order = field().slice().sort((a, b) => odds(b) - odds(a));
   return order.indexOf(career.player) + 1;
 }
@@ -1709,19 +1717,26 @@ function flyTwelve(code, duration) {
 
 /* ---------------- the final ---------------- */
 
+// Each finalist's live show on the night: some soar, some fall flat.
+function nightForms(finalists) {
+  return Object.fromEntries(finalists.map((c) => [c, (Math.random() - 0.5) * TUNING.nightForm]));
+}
+
 function startShow() {
   const finalists = week.finalists;
+  const finalOpts = { noise: TUNING.finalNoise, form: nightForms(finalists) };
   const juryVotes = {};
   const teleVotes = {};
   const teleTotals = Object.fromEntries(finalists.map((c) => [c, 0]));
   for (const v of field()) {
-    if (v !== career.player) juryVotes[v] = toAwards(rankedFor(v, "jury", finalists));
-    teleVotes[v] = toAwards(rankedFor(v, "tele", finalists));
+    if (v !== career.player) juryVotes[v] = toAwards(rankedFor(v, "jury", finalists, finalOpts));
+    teleVotes[v] = toAwards(rankedFor(v, "tele", finalists, finalOpts));
     for (const a of teleVotes[v]) teleTotals[a.code] += a.points;
   }
   show = {
     phase: "idle", // idle | jury | tele | done
     finalists,
+    finalOpts,
     juryVotes,
     teleVotes,
     teleTotals,
@@ -2020,7 +2035,7 @@ $("pickGrid").addEventListener("click", (e) => {
 });
 
 $("pickAuto").addEventListener("click", () => {
-  picks = Object.fromEntries(toAwards(rankedFor(career.player, "jury", show.finalists)).map((a) => [a.code, a.points]));
+  picks = Object.fromEntries(toAwards(rankedFor(career.player, "jury", show.finalists, show.finalOpts)).map((a) => [a.code, a.points]));
   renderPicker();
 });
 
@@ -2179,6 +2194,9 @@ function openResults() {
       ? "You won the contest and host next year."
       : `${esc(nameOf(h.winner))} won with ${h.winnerPoints} points.`;
     if (h.semi) heroLine += ` You qualified ${h.semiPlace}${ordinal(h.semiPlace)} in semi-final ${h.semi}.`;
+    const form = show.finalOpts.form[p];
+    if (form > 0.08) heroLine += " Your live performance on the night was a standout.";
+    else if (form < -0.08) heroLine += " The live show on the night didn't go to plan.";
     split = [["Total", h.points, ""], ["Jury", h.jury, "jury"], ["Televote", h.tele, "tele"]];
   } else {
     const semi = playerSemi();

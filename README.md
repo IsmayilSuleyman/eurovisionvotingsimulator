@@ -74,6 +74,15 @@ After each contest it shifts:
 - **Politics:** a new government can swing support either way.
 - **Over time**, backing drifts back toward each country's baseline.
 
+### Odds and upsets
+
+The bookmakers' odds are deliberately a little unreliable: they misjudge
+songs and overrate PR hype. In the Grand Final every voter is also more
+random, and each act has a live performance on the night that can soar or
+fall flat for all voters at once. Over long simulations the bookmakers'
+favourite wins about 43% of finals and finishes top three about 78% of
+the time.
+
 ### Hosting
 
 The winner hosts the next contest and picks a city, a slogan and a stage
