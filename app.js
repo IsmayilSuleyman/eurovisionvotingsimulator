@@ -115,8 +115,9 @@ const TUNING = {
   affMax: 2.5,
   oddsNoise: 0.42, // spread of the bookmakers' random misjudgement of each song
   oddsHype: 0.9, // how much bookmakers overrate PR hype (it's worth ~0.6 in real votes)
-  finalNoise: 1.5, // extra per-voter randomness in the Grand Final
-  nightForm: 0.26, // spread of each finalist's live performance on the night
+  voteNoise: 2.2, // per-voter randomness in every vote (semis and final)
+  finalNoise: 1.4, // extra randomness on top of that in the Grand Final
+  nightForm: 0.5, // spread of each act's live performance on the night
   charmGain: 0.55,
   tourGain: 0.25,
 };
@@ -981,7 +982,7 @@ const routeOf = (c) =>
 // How `voter` ranks the songs in `pool`. In the final, `noise` scales up
 // each voter's randomness and `form` is each act's live performance on
 // the night, which every voter sees (so it can genuinely upset the odds).
-function rankedFor(voter, mode, pool, { noise = 1, form = null } = {}) {
+function rankedFor(voter, mode, pool, { noise = TUNING.voteNoise, form = null } = {}) {
   const { quality, teleBoost } = career.current;
   const tele = mode === "tele";
   return pool
@@ -1011,13 +1012,14 @@ function sortByScore(codes, scores) {
 /* ---------------- semi-finals ---------------- */
 
 function runSemi(index, members, guestVoters) {
+  const semiOpts = { noise: TUNING.voteNoise, form: nightForms(members) };
   const voters = [...members, ...guestVoters];
   const scores = Object.fromEntries(members.map((c) => [c, { jury: 0, tele: 0, total: 0 }]));
   const juryVotes = {};
   const teleVotes = {};
   for (const v of voters) {
-    juryVotes[v] = toAwards(rankedFor(v, "jury", members));
-    teleVotes[v] = toAwards(rankedFor(v, "tele", members));
+    juryVotes[v] = toAwards(rankedFor(v, "jury", members, semiOpts));
+    teleVotes[v] = toAwards(rankedFor(v, "tele", members, semiOpts));
     for (const a of juryVotes[v]) { scores[a.code].jury += a.points; scores[a.code].total += a.points; }
     for (const a of teleVotes[v]) { scores[a.code].tele += a.points; scores[a.code].total += a.points; }
   }
@@ -2041,13 +2043,15 @@ function flyTwelve(code, duration) {
 /* ---------------- the final ---------------- */
 
 // Each finalist's live show on the night: some soar, some fall flat.
-function nightForms(finalists) {
-  return Object.fromEntries(finalists.map((c) => [c, (Math.random() - 0.5) * TUNING.nightForm]));
+function nightForms(acts) {
+  return Object.fromEntries(acts.map((c) => [c, (Math.random() - 0.5) * TUNING.nightForm]));
 }
+
+const finalOptions = (finalists) => ({ noise: TUNING.voteNoise * TUNING.finalNoise, form: nightForms(finalists) });
 
 function startShow() {
   const finalists = week.finalists;
-  const finalOpts = { noise: TUNING.finalNoise, form: nightForms(finalists) };
+  const finalOpts = finalOptions(finalists);
   const juryVotes = {};
   const teleVotes = {};
   const teleTotals = Object.fromEntries(finalists.map((c) => [c, 0]));

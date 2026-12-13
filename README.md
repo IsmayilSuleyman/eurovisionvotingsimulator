@@ -89,11 +89,12 @@ The full betting market is on the campaign screen (and the top ten on the
 line-up), with decimal odds and win chances for every competing country.
 It updates as you spend, with arrows showing how far each country has moved.
 The bookmakers' odds are deliberately a little unreliable: they misjudge
-songs and overrate PR hype. In the Grand Final every voter is also more
-random, and each act has a live performance on the night that can soar or
-fall flat for all voters at once. Over long simulations the bookmakers'
-favourite wins about 43% of finals and finishes top three about 78% of
-the time.
+songs and overrate PR hype. Every voter is fairly random (more so in the
+Grand Final), and in both the semis and the final each act has a live
+performance on the night that can soar or fall flat for all voters at once.
+Over long simulations the bookmakers' favourite wins about 40% of finals
+and finishes top three about 70% of the time, and about one semi-final
+qualifier in eight is a surprise.
 
 ### Hosting
 
