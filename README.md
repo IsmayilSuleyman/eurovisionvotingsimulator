@@ -96,6 +96,24 @@ Over long simulations the bookmakers' favourite wins about 40% of finals
 and finishes top three about 70% of the time, and about one semi-final
 qualifier in eight is a surprise.
 
+### More realism
+
+- **Canada** joins the EBU and debuts in 2027.
+- **Russia and Belarus** are excluded until 2030, then enter like anyone else.
+- **Rivalries can thaw.** Armenia and Azerbaijan slowly warm to each other over
+  the years, and charm offensives speed it up. Once the rivalry ends they can
+  vote for each other, starting out cool.
+- **The host is rarely backed** by viewers, and countries that won recently
+  face "someone else's turn" fatigue.
+- **Money has limits.** Repeat charm offensives and tours in the same season
+  are worth less each time, and very large budgets count at half above a cap.
+- **Unspent money carries over** to next season, up to one season's funding.
+  Rival delegations decide whether to save or to spend a big pot.
+- **Goodwill fades unevenly.** Grudges fade more slowly than favours, and
+  countries you neither vote for nor court drift away from you faster.
+- **A map of Europe** on the campaign screen is coloured by goodwill, budget
+  or government backing.
+
 ### Hosting
 
 The winner hosts the next contest and picks a city, a slogan and a stage
@@ -122,6 +140,9 @@ Vienna 2026 under the real "United by Music" slogan.
 | `styles.css` | Visual design and animations |
 | `app.js` | Game data and logic: participation, budgets, memory, voting, scoreboard |
 | `fonts/` | Big Shoulders Display and Instrument Sans (SIL Open Font License) |
+
+Map outlines come from [Natural Earth](https://www.naturalearthdata.com/) 1:50m
+(public domain), inlined in `app.js`.
 
 Flag artwork comes from [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons)
 1.5.13 (MIT) and is inlined in `app.js`, with hand-drawn SVG fallbacks.

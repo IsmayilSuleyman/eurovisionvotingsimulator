@@ -111,8 +111,22 @@
           <p class="gov-note" id="govNote"></p>
           <div class="action-list" id="actionList"></div>
           <p class="campaign-log" id="campaignLog" aria-live="polite"></p>
-          <p class="save-hint">Money you don't spend goes back to the broadcaster, and governments like a thrifty delegation.</p>
+          <p class="save-hint">Money you don't spend carries over to next season. Bank some now and come back with a bigger campaign next year.</p>
           <button class="btn btn-primary btn-wide" id="toFinal" type="button">Go to the Grand Final</button>
+
+          <div class="budgets-box map-box">
+            <div class="map-head">
+              <h3>Map of Europe</h3>
+              <div class="map-modes" role="group" aria-label="Colour the map by">
+                <button type="button" data-mode="goodwill" aria-pressed="true">Goodwill</button>
+                <button type="button" data-mode="budget" aria-pressed="false">Budget</button>
+                <button type="button" data-mode="backing" aria-pressed="false">Backing</button>
+              </div>
+            </div>
+            <p class="empty" id="mapNote"></p>
+            <div class="europe-map" id="europeMap"></div>
+            <div class="map-legend" id="mapLegend"></div>
+          </div>
 
           <div class="budgets-box">
             <h3>Delegation budgets</h3>
@@ -133,7 +147,7 @@
         <div class="goodwill">
           <div class="goodwill-head">
             <h3>Goodwill towards you</h3>
-            <p>Built by votes you give, fades over a few seasons.</p>
+            <p>Built by votes you give and countries you court. Favours fade over a few seasons, grudges last longer, and countries you ignore drift away.</p>
           </div>
           <ol class="goodwill-list" id="goodwillList"></ol>
         </div>
@@ -186,7 +200,7 @@
           <li><span class="swatch swatch-jury"></span>Jury points</li>
           <li><span class="swatch swatch-tele"></span>Televote points</li>
           <li><span class="swatch swatch-you"></span>Your country</li>
-          <li><span class="swatch swatch-wait"></span>Cyan rank: televote still to come</li>
+          <li><span class="swatch swatch-wait"></span>Cyan glow: televote still to come</li>
         </ul>
         <p class="hint"><kbd>Space</kbd> next &middot; <kbd>A</kbd> autoplay</p>
       </aside>
